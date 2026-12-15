@@ -17,6 +17,7 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 
 | Date | Week | What we did | Why / notes |
 |------|------|-------------|-------------|
+| 2026-12-15 | 1 | First commit `e329217` pushed to https://github.com/JalajMadaan/outfit-finder (public). **Week 1 complete** | Kaggle clones from here; Streamlit deploys from here |
 | 2026-12-15 | 1 | Pre-commit check found 50 dataset images embedded in notebook outputs → installed `nbstripout` git filter; `data/sample/` git-ignored; added `README.md` | D-15 |
 | 2026-12-15 | 1 | Added top-k accuracy to the notebook: **top-1 44%, top-3 80%, top-5 84%** | Big jump top-1 → top-3: CLIP usually has the right class in its top 3 but ranks it 2nd/3rd → fine-tuning should mostly fix ranking. The 8 images still missing at top-5 = garments CLIP really doesn't know |
 | 2026-12-15 | 1 | **Zero-shot on 50 IndoFashion val images: 22/50 = 44%** (chance = 1/15 ≈ 7%). Worst: blouse, palazzo, petticoat 0%. Best: men mojari 100%. "dhoti pants" is a sink class — wrongly predicted 8 times (palazzos, petticoats, salwars, blouse); "women kurta" wrongly predicted 6 times | Baseline hypotheses for fine-tuning: CLIP doesn't know Indian garment names (petticoat, palazzo, dhoti) and over-uses a few prompts. Small sample: 1 image = 2% |
@@ -148,7 +149,7 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 | VS Code | Editor, terminal, notebooks | Main workspace | Mac | In use |
 | Python 3.11.18 | Language runtime | Match Kaggle (D-01) | Mac + Kaggle | Installed (`.venv`) |
 | uv 0.13.15 | Python versions, venv, packages | One fast tool (D-02) | Mac | Installed |
-| Git + GitHub | Version control, code transfer to Kaggle | Industry standard; Kaggle clones from it | Mac + Kaggle | Git init done; GitHub pending |
+| Git + GitHub | Version control, code transfer to Kaggle | Industry standard; Kaggle clones from it | Mac + Kaggle | In use: github.com/JalajMadaan/outfit-finder (public) |
 | nbstripout 0.9.2 | Git filter that strips notebook outputs | Keep embedded dataset images out of git (D-15) | Mac | Installed |
 | Kaggle Notebooks | Free GPU (T4/P100) | Training + bulk embedding (D-03) | Cloud | Pending account |
 | Hugging Face Hub | Stores model weights | Not in git (D-09) | Cloud | Pending account |

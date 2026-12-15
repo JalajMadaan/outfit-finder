@@ -145,7 +145,7 @@ Both load the text encoder + FAISS index + thumbnails once with `@st.cache_resou
 
 Update the checkboxes as we go so Claude Code knows where we are.
 
-- [ ] **Week 1** — Understand CLIP; accounts; repo; zero-shot notebook; request IndoFashion access
+- [x] **Week 1** — Understand CLIP; accounts; repo; zero-shot notebook; request IndoFashion access (repo: https://github.com/JalajMadaan/outfit-finder)
 - [ ] **Week 2** — Dataset: download subset, resize, dedupe, captions, attributes, Hinglish queries, 60 category queries
 - [ ] **Week 3** — `embed.py`, FAISS, `metrics.py`, 90 more test queries, row A, pick demo queries, **UI 1 deployed**
 - [ ] **Week 4** — Mini-CLIP (`model.py`, `loss.py`, `train.py --mode minclip`), row B, batch-size experiment
@@ -153,7 +153,7 @@ Update the checkboxes as we go so Claude Code knows where we are.
 - [ ] **Week 6** — Re-pool labels, confusion matrices, photo search, **UI 2 deployed**, FAISS Flat vs HNSW
 - [ ] **Week 7** — "Photo + change" baseline + small auto-built test, README, interview prep
 
-Current week: **1**
+Current week: **2**
 
 ## 10. Things to flag to me
 
