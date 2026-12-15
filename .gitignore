@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# Secrets (API keys, tokens) - never commit
+.env
+
+# Images - IndoFashion is research-only, never in the public repo
+*.jpg
+*.jpeg
+*.png
+*.webp
+images/
+
+# Local sample (IndoFashion titles are research-only; rebuild with src/make_sample.py)
+data/sample/
+
+# Model weights and indexes - too big for git, stored on Hugging Face Hub
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.index
+
+# Outputs
+wandb/
+.DS_Store

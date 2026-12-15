@@ -1,0 +1,28 @@
+# Where the data lives and how the local sample is built.
+# On Kaggle, only dataset_root changes (e.g. /kaggle/input/indo-fashion-dataset).
+
+dataset_root: ~/Downloads/indofashion_dataset   # folder with images/ and {train,val,test}_data.json
+
+sample:
+  split: val            # develop on val, never on test (see docs/DECISIONS.md D-14)
+  size: 50              # spread as evenly as possible over the 15 classes
+  out_dir: data/sample  # images are git-ignored; sample.csv is kept
+  seed: 42
+
+# Dataset label -> readable name used in text prompts ("a photo of a men kurta").
+class_names:
+  saree: saree
+  women_kurta: women kurta
+  leggings_and_salwars: leggings and salwar
+  palazzos: palazzo
+  lehenga: lehenga
+  dupattas: dupatta
+  blouse: blouse
+  gowns: gown
+  dhoti_pants: dhoti pants
+  petticoats: petticoat
+  mojaris_women: women mojari
+  kurta_men: men kurta
+  nehru_jackets: nehru jacket
+  sherwanis: sherwani
+  mojaris_men: men mojari

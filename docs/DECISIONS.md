@@ -1,0 +1,195 @@
+# Decision & Workflow Log — Shaadi & Festival Outfit Finder
+
+A living record of **what** we built, **why** we chose it, and **how** we did it.
+Updated after every step. Newest log entries at the top of each section.
+
+How to read this:
+- **Part 1 — Progress log:** a dated diary of what was done.
+- **Part 2 — Decision records:** one entry per important choice (context → decision → alternatives → why → trade-offs → interview angle).
+- **Part 3 — Infra & tooling:** every tool in the project, what it does, why it is here.
+- **Part 4 — How-to:** the exact commands for recurring workflows.
+
+Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Superseded by D-xx` (replaced).
+
+---
+
+## Part 1 — Progress log
+
+| Date | Week | What we did | Why / notes |
+|------|------|-------------|-------------|
+| 2026-12-15 | 1 | Pre-commit check found 50 dataset images embedded in notebook outputs → installed `nbstripout` git filter; `data/sample/` git-ignored; added `README.md` | D-15 |
+| 2026-12-15 | 1 | Added top-k accuracy to the notebook: **top-1 44%, top-3 80%, top-5 84%** | Big jump top-1 → top-3: CLIP usually has the right class in its top 3 but ranks it 2nd/3rd → fine-tuning should mostly fix ranking. The 8 images still missing at top-5 = garments CLIP really doesn't know |
+| 2026-12-15 | 1 | **Zero-shot on 50 IndoFashion val images: 22/50 = 44%** (chance = 1/15 ≈ 7%). Worst: blouse, palazzo, petticoat 0%. Best: men mojari 100%. "dhoti pants" is a sink class — wrongly predicted 8 times (palazzos, petticoats, salwars, blouse); "women kurta" wrongly predicted 6 times | Baseline hypotheses for fine-tuning: CLIP doesn't know Indian garment names (petticoat, palazzo, dhoti) and over-uses a few prompts. Small sample: 1 image = 2% |
+| 2026-12-15 | 1 | Removed Myntra samples. Added `configs/data.yaml` (dataset path, sample settings, label → readable name) and `src/make_sample.py` (50 class-balanced val images → `data/sample/`, images git-ignored, `sample.csv` kept). Notebook now reads `sample.csv`, shows true vs predicted, accuracy, per-class accuracy, mistakes table | D-14: same dataset everywhere; config instead of hard-coded paths |
+| 2026-12-15 | 1 | IndoFashion access form filled; full dataset downloaded from Kaggle to `~/Downloads/indofashion_dataset/` (3.0 GB, outside the repo). Inspected: `images/{train,val,test}/N.jpeg` + `{split}_data.json` (JSON Lines). Counts 91,166 / 7,500 / 7,500 ✔. Val/test 500 per class ✔. **Train imbalanced: 2,546–11,694 per class.** Labels are snake_case (`kurta_men`, `gowns`, `dupattas`). Image size median ~220×320, min width 85. Titles contain product codes (e.g. `UFO301119SOLD_KHDI_1_Grey`) | Train imbalance → our 2,000/class subset balances it. Labels need a mapping to readable names for prompts. Titles need cleaning (data rule 3) |
+| 2026-12-15 | 1 | Decided: IndoFashion everywhere, Myntra dropped; local tests use ~50 val images | D-14 |
+| 2026-12-15 | 1 | First zero-shot run on 7 samples: 5/7 correct. Wrong: lehenga → gown (59%), salwar → dhoti pants (33%). Notebook now shows one image + top-5 bar chart per figure | Confusions are between visually similar Indian garments — exactly what fine-tuning should fix |
+| 2026-12-15 | 1 | Downloaded 7 sample images (saree, kurta, kurti, dupatta, lehenga, salwar, nehru jacket) from HF `ashraq/fashion-product-images-small` via the datasets-server API into `notebooks/samples/` | Quick test images. **Found: every image in that dataset is 60×80 px** → open question D-13 |
+| 2026-12-15 | 1 | Created `notebooks/01_zero_shot.ipynb`; tested on a dummy image: text `(15, 512)`, image `(1, 512)`, temperature 100, probs sum to 1 | First hands-on zero-shot classification; real photos go in `notebooks/samples/` (git-ignored) |
+| 2026-12-15 | 1 | Clarified the three models and why ViT-B/32 | See D-04 (expanded) |
+| 2026-12-15 | 1 | `git init` (branch `main`), local only, not pushed yet | Checked `.venv` is ignored by git |
+| 2026-12-15 | 1 | Smoke test: loaded CLIP ViT-B/32, encoded 2 texts → shape `(2, 512)` | Proves torch + open_clip + weights work on the Mac |
+| 2026-12-15 | 1 | Added `.gitignore` and pinned `requirements.txt` (Week 1 libraries only) | See D-11 |
+| 2026-12-15 | 1 | Installed uv 0.13.15, Python 3.11.18, created `.venv` | D-01, D-02 now Accepted |
+| 2026-12-05 | 1 | Created this decision log (`docs/DECISIONS.md`) | One place to explain every choice in interviews; avoids "why did we do this?" months later |
+| 2026-12-05 | 1 | Checked local machine: Apple Silicon (arm64), Python 3.13 only, no brew/uv/conda | Need Python 3.11 to match the plan and Kaggle → see D-01, D-02 |
+| 2026-12-05 | 1 | Agreed split: code + small tests in VS Code locally, GPU jobs on Kaggle | Mac has no CUDA GPU; see D-03 |
+
+---
+
+## Part 2 — Decision records
+
+### D-01 · Python 3.11 — `Accepted`
+- **Context:** Mac has Python 3.13. Plan fixes 3.11.
+- **Decision:** Use Python 3.11 for the project, isolated in a virtual environment.
+- **Alternatives:** Use 3.13 locally.
+- **Why:** Same version as Kaggle → fewer "works on my machine" bugs. ML libraries (`faiss-cpu`, `open_clip_torch`, `torch`) are most battle-tested on 3.11.
+- **Trade-offs:** Need a second Python installed (handled by uv, D-02).
+- **Interview angle:** *"How do you make local and cloud environments match?"* → pin the Python version and package versions (`requirements.txt`), use a virtual env, test the same commands in both places.
+
+### D-02 · `uv` for Python versions, virtual env and packages — `Accepted`
+- **Context:** No Python 3.11, no version manager installed.
+- **Decision:** Install `uv` (by Astral) and use it to install Python 3.11, create `.venv`, and install packages.
+- **Alternatives:** python.org installer + `venv` + `pip`; `pyenv`; conda.
+- **Why:** One tool replaces three (pyenv + venv + pip), 10–100× faster installs, does not touch system Python. Widely adopted in industry.
+- **Trade-offs:** Kaggle uses plain `pip`, so we keep a standard `requirements.txt` that works with both (`uv pip install -r` locally, `pip install -r` on Kaggle).
+- **Interview angle:** *"What is a virtual environment and why use one?"* → a private set of packages per project so versions never clash between projects.
+
+### D-03 · Local VS Code + Kaggle GPU workflow — `Accepted`
+- **Context:** Mac (Apple Silicon) has no CUDA GPU. Fine-tuning CLIP on 30k+ images and running Qwen2.5-VL-7B need a GPU.
+- **Decision:** Write and test on ~50 images locally on CPU → push to GitHub → `git clone` + run on Kaggle GPU → pull weights/indexes back.
+- **Alternatives:** Train on Mac MPS (Apple GPU); paid cloud GPU; Colab.
+- **Why:** Kaggle gives ~30 free GPU hours/week (T4/P100) and supports private datasets (needed for IndoFashion licence). Testing small locally first avoids wasting GPU hours on bugs. MPS is slow for this size and mixed precision (`torch.autocast`) is CUDA-first. Colab is the backup.
+- **Trade-offs:** Two environments to keep in sync (see D-01, D-02). Code must take paths from config, not hard-code them.
+- **Interview angle:** *"How did you train with no budget?"* → free Kaggle GPUs, smoke-tested locally on a tiny subset, checkpointed every epoch.
+
+### D-04 · CLIP library: `open_clip_torch`, ViT-B/32, OpenAI weights — `Accepted` (from plan)
+- **Decision:** `open_clip.create_model_and_transforms("ViT-B-32", pretrained="openai")`.
+- **Naming:** `open_clip` = the *library* (code). `pretrained="openai"` = OpenAI's *weights* (trained on 400M image–text pairs). ViT = Vision Transformer (CLIP's image encoder); B = Base size; /32 = 32×32-px patches.
+- **Alternatives (library):** OpenAI's original `clip` package; Hugging Face `transformers` CLIPModel.
+- **Alternatives (model):** ViT-B/16 or ViT-L/14 (more accurate, 2–4× slower, L/14 ≈ 1.7 GB); LAION-trained OpenCLIP weights; SigLIP.
+- **Why:** open_clip is maintained, supports fine-tuning cleanly, gives the matching image preprocessing in one call. ViT-B/32 (~150M params, ~600 MB) is the smallest standard CLIP → batch 128 fits a free T4, text encoder runs on CPU within the 2.7 GB Streamlit limit, and it is the most widely known baseline.
+- **Model roles:** A = this model as-is (baseline). B = Mini-CLIP, learning only — expected to be much worse (30k pairs vs 400M). C = A fine-tuned = final model.
+- **Interview angle:** *"What does /32 mean?"* → the image is cut into 32×32-pixel patches; 224/32 = 7 → 49 patch tokens. Bigger patches = fewer tokens = faster, slightly less detailed.
+
+### D-05 · Fine-tuning with the same contrastive loss as pretraining (FLYP style) — `Accepted` (from plan)
+- **Decision:** Symmetric InfoNCE, AdamW lr 1e-5, weight decay 0.1, cosine schedule + warmup, batch 128, 5 epochs, mixed precision. Keep the epoch with best validation Recall@5.
+- **Alternatives:** Freeze CLIP and train a classifier head; cross-entropy on 15 classes.
+- **Why:** Search is a text↔image task, so we train with the text↔image objective. Using the pretraining loss keeps the embedding space consistent and reduces forgetting. Small lr because the model is already good — we nudge, not retrain.
+- **Interview angle:** *"Why such a small learning rate?"* → large updates destroy pretrained knowledge (catastrophic forgetting); we measure this with the Flickr8k check.
+
+### D-06 · Mini-CLIP from scratch (ResNet-50 + DistilBERT) — `Accepted` (from plan)
+- **Why:** Learning exercise — build both encoders + projection heads + learnable temperature to understand CLIP's internals, then compare against the real thing (row B).
+
+### D-07 · FAISS `IndexFlatIP` with L2-normalised vectors — `Accepted` (from plan)
+- **Why:** For unit-length vectors, inner product = cosine similarity. "Flat" = exact brute-force search; 7,500 items is tiny, so exact is fast enough and gives a clean baseline. HNSW (approximate) compared in Week 6.
+- **Interview angle:** *"When would you switch from Flat to HNSW/IVF?"* → millions of items, where exact search gets too slow; you trade a little recall for big speed.
+
+### D-08 · Streamlit apps calling a `search_service.py` layer — `Accepted` (from plan)
+- **Decision:** Two Streamlit apps (UI 1 raw CLIP, UI 2 fine-tuned), hosted free on Streamlit Community Cloud.
+- **Alternatives:** Gradio (similar, popular for ML demos, hosted on HF Spaces); FastAPI backend + React frontend (real-product style).
+- **Why:** Pure Python, no HTML/JS to learn, has tabs/buttons/image grids/file upload built in, free hosting straight from GitHub. React + FastAPI would be weeks of non-ML work. The UI never touches FAISS or models directly — it calls `search_text` / `search_image`, like a frontend calling a search API, so the UI could later be swapped for FastAPI + React without changing the search code.
+- **Trade-offs:** Streamlit reruns the whole script on every click → heavy things (model, index) must be loaded once with `@st.cache_resource`. Free tier has ~2.7 GB RAM → only the text encoder + precomputed image vectors are loaded.
+- **Interview angle:** *"How would you take this to production?"* → `search_service.py` becomes a FastAPI endpoint, index moves to a vector DB or sharded FAISS, image embeddings computed offline in a batch job.
+
+### D-09 · Hugging Face Hub for model weights; never in git — `Accepted` (from plan)
+- **Why:** Git is bad at large binary files; HF Hub is built for model versioning and the Streamlit app can download weights at startup.
+
+### D-10 · Data rules: no leakage, clean captions, licence-safe — `Accepted` (from plan)
+- **Why:** Test images (or near-duplicates, CLIP sim > 0.95) in training would inflate scores and make the results meaningless. IndoFashion is research-only → images never in the public repo.
+
+### D-11 · Pinned `requirements.txt`, libraries added only when needed — `Accepted`
+- **Context:** Need the same library versions on the Mac and on Kaggle.
+- **Decision:** One `requirements.txt` with exact versions (`torch==2.15.0`). Start with Week 1 libraries only; add new ones when a step needs them.
+- **Alternatives:** Unpinned list; `pyproject.toml` + lock file (`uv lock`).
+- **Why:** Pinned = reproducible: same code gives the same behaviour everywhere. Plain `requirements.txt` works with both `uv pip` (Mac) and `pip` (Kaggle). Adding libraries as we go keeps every dependency explainable.
+- **Trade-offs:** Kaggle ships its own CUDA build of torch; reinstalling a different torch there wastes time. We will check this in the first Kaggle run and may skip torch there.
+- **Interview angle:** *"Why pin versions?"* → an unpinned upgrade can silently change results or break code; pinning makes experiments reproducible.
+
+### D-14 · One dataset everywhere: IndoFashion only — `Accepted`
+- **Context:** Plan had IndoFashion (main) + Myntra (extra). Local smoke test used Myntra 60×80 images.
+- **Decision:** Use IndoFashion for everything. Local testing = ~50 images from the **val** split (a few per class, git-ignored). Training = 30k from train. Best-epoch selection = val. Final scores + app catalogue = test, untouched until evaluation.
+- **Alternatives:** Keep Myntra as extra training data (full-res or small).
+- **Why:** Same image sizes, fields and classes locally and on Kaggle → no surprises; results comparable; simpler story. Removes the 60×80 problem (D-13).
+- **Trade-offs:** Less training variety than IndoFashion + Myntra. Can revisit as an experiment later if model C underperforms.
+- **Data source:** Kaggle mirror (attaches directly to Kaggle notebooks), plus the authors' access form for licence.
+- **Interview angle:** *"Why develop on val, not test?"* → looking at test while building leaks information into your choices; the final number becomes optimistic.
+
+### D-13 · Extra Myntra data is only 60×80 px — `Superseded by D-14` (Myntra dropped)
+- **Context:** `ashraq/fashion-product-images-small` (in the plan as extra training data) has 60×80 images. CLIP trains at 224×224 → images would be upscaled ~3× and blurry.
+- **Options:** (a) use the full-res version on Kaggle, `paramaggarwal/fashion-product-images-dataset` (~25 GB); (b) keep the small one but down-weight it; (c) drop it and use IndoFashion only.
+- **Why it matters:** training on blurry images can teach the model low-detail features and hurt fine-grained cues (embroidery, zari work).
+- **Interview angle:** *"How did you check data quality?"* → inspected image sizes before training and caught a resolution mismatch.
+
+### D-15 · Strip notebook outputs before commit (`nbstripout`) — `Accepted`
+- **Context:** The zero-shot notebook saved 50 IndoFashion photos inside its outputs (3.8 MB). `.gitignore` can't catch images embedded inside an allowed `.ipynb` file → would leak research-only images to GitHub.
+- **Decision:** `nbstripout --install` registers a git filter (`.gitattributes`): git stores notebooks without outputs; the local file keeps them.
+- **Alternatives:** Manually "Clear All Outputs" before each commit (easy to forget); don't commit notebooks.
+- **Why:** Automatic → can't forget. Also keeps diffs small and readable. Verified: stored notebook 3.8 MB → 6.7 KB, 0 images.
+- **Also:** `data/sample/` is git-ignored entirely (titles are dataset content; the sample is rebuilt deterministically by `src/make_sample.py`, seed 42).
+- **Interview angle:** *"How did you keep licensed data out of a public repo?"* → `.gitignore` for files, nbstripout for notebook outputs, data path outside the repo, dry-run `git add` before the first commit.
+
+<!-- Template for new decisions:
+### D-xx · Title — `Status`
+- **Context:**
+- **Decision:**
+- **Alternatives:**
+- **Why:**
+- **Trade-offs:**
+- **Interview angle:**
+-->
+
+---
+
+## Part 3 — Infra & tooling
+
+| Tool | What it does | Why we use it | Where it runs | Status |
+|------|--------------|---------------|---------------|--------|
+| VS Code | Editor, terminal, notebooks | Main workspace | Mac | In use |
+| Python 3.11.18 | Language runtime | Match Kaggle (D-01) | Mac + Kaggle | Installed (`.venv`) |
+| uv 0.13.15 | Python versions, venv, packages | One fast tool (D-02) | Mac | Installed |
+| Git + GitHub | Version control, code transfer to Kaggle | Industry standard; Kaggle clones from it | Mac + Kaggle | Git init done; GitHub pending |
+| nbstripout 0.9.2 | Git filter that strips notebook outputs | Keep embedded dataset images out of git (D-15) | Mac | Installed |
+| Kaggle Notebooks | Free GPU (T4/P100) | Training + bulk embedding (D-03) | Cloud | Pending account |
+| Hugging Face Hub | Stores model weights | Not in git (D-09) | Cloud | Pending account |
+| Streamlit Community Cloud | Hosts the two apps | Free Python app hosting (D-08) | Cloud | Pending account |
+| Weights & Biases | Training charts | Optional tracking | Cloud | Optional |
+
+### Datasets (links checked 2026-12-15)
+
+| Dataset | Role | Link | Access |
+|---------|------|------|--------|
+| IndoFashion | **Main**: train (30k subset), val, test + search catalogue | Paper: https://arxiv.org/abs/2104.02830 · Repo: https://github.com/IndoFashion/IndoFashion · Form: https://docs.google.com/forms/d/10Nke6m8MvCxP7hoJQ_k-mtiejbXtE0RliX9w_8pooLQ | Official route = form → authors send a download script. Research use only |
+| IndoFashion (Kaggle mirror) | Same data, already on Kaggle | https://www.kaggle.com/datasets/validmodel/indo-fashion-dataset | Third-party upload; same research-only terms apply |
+| Myntra small | ~~Optional extra training~~ dropped (D-14) | https://huggingface.co/datasets/ashraq/fashion-product-images-small | Open, 60×80 px |
+| Myntra full-res | ~~Possible replacement~~ dropped (D-14) | https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-dataset | Kaggle account, ~25 GB |
+| Flickr8k | Forgetting check (Week 5) | https://www.kaggle.com/datasets/adityajn105/flickr8k | Kaggle account |
+
+---
+
+## Part 4 — How-to (filled in as we go)
+
+### Local setup (one time, on a new machine)
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh   # install uv, then reopen terminal
+uv python install 3.11                            # get Python 3.11
+uv venv --python 3.11 .venv                       # create the project's private env
+source .venv/bin/activate                         # use it in this terminal
+uv pip install -r requirements.txt                # install pinned libraries
+```
+Check: `python --version` → `3.11.x`.
+In VS Code: Cmd+Shift+P → "Python: Select Interpreter" → `.venv`.
+
+### Build the local 50-image sample
+1. Set `dataset_root` in `configs/data.yaml` to where IndoFashion is unzipped.
+2. `python src/make_sample.py --config configs/data.yaml` → `data/sample/images/*.jpeg` + `data/sample/sample.csv`.
+3. Check: prints "copied 50 images" and 3–4 per class; `git status -uall data/` shows only `sample.csv`.
+
+### Add a new library
+1. `uv pip install <lib>` 2. `uv pip freeze | grep <lib>` 3. add `<lib>==<version>  # why` to `requirements.txt` 4. add a row to the tooling table.
+
+### Run on Kaggle
+_To be added in Week 2–4._
+
+### Deploy an app
+_To be added in Week 3._
