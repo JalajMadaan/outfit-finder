@@ -16,6 +16,8 @@ images/
 
 # Local sample (IndoFashion titles are research-only; rebuild with src/make_sample.py)
 data/sample/
+# Tables built from IndoFashion (titles, brands) - rebuilt by src/prepare_data.py
+data/*.csv
 
 # Model weights and indexes - too big for git, stored on Hugging Face Hub
 *.pt

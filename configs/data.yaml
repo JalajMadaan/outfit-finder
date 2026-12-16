@@ -3,6 +3,11 @@
 
 dataset_root: ~/Downloads/indofashion_dataset   # folder with images/ and {train,val,test}_data.json
 
+products:
+  train_per_class: 2000         # balances train (raw: 2,546-11,694 per class) -> 30,000 images
+  out_csv: data/products.csv    # git-ignored: titles/brands are dataset content
+  seed: 42
+
 sample:
   split: val            # develop on val, never on test (see docs/DECISIONS.md D-14)
   size: 50              # spread as evenly as possible over the 15 classes

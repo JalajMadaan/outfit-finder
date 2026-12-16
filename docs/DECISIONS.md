@@ -17,6 +17,8 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 
 | Date | Week | What we did | Why / notes |
 |------|------|-------------|-------------|
+| 2026-12-16 | 2 | Title cleaning: `clean_title()` + `title_clean` column; `tests/test_clean_title.py` (4 tests, pass); pytest added. 3,751 empty cleaned titles (3,742 "N/A" + 9 junk/brand-only). Tests caught 2 bugs: glued codes deleting real words, "N/A" → "n a" | D-17. Some titles contradict labels (gown titled "kurti") → handle in captions step |
+| 2026-12-16 | 2 | `src/prepare_data.py` → `data/products.csv`: 45,000 rows (train 2,000×15, val 500×15, test 500×15), ids unique. 3,742 missing titles (mostly sherwani, lehenga) | D-16. Week 2 order agreed: products → clean titles → resize → dedupe → Qwen attributes → captions (Qwen last: most GPU-expensive, don't run on images dedupe will drop) |
 | 2026-12-15 | 1 | First commit `e329217` pushed to https://github.com/JalajMadaan/outfit-finder (public). **Week 1 complete** | Kaggle clones from here; Streamlit deploys from here |
 | 2026-12-15 | 1 | Pre-commit check found 50 dataset images embedded in notebook outputs → installed `nbstripout` git filter; `data/sample/` git-ignored; added `README.md` | D-15 |
 | 2026-12-15 | 1 | Added top-k accuracy to the notebook: **top-1 44%, top-3 80%, top-5 84%** | Big jump top-1 → top-3: CLIP usually has the right class in its top 3 but ranks it 2nd/3rd → fine-tuning should mostly fix ranking. The 8 images still missing at top-5 = garments CLIP really doesn't know |
@@ -130,6 +132,23 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 - **Also:** `data/sample/` is git-ignored entirely (titles are dataset content; the sample is rebuilt deterministically by `src/make_sample.py`, seed 42).
 - **Interview angle:** *"How did you keep licensed data out of a public repo?"* → `.gitignore` for files, nbstripout for notebook outputs, data path outside the repo, dry-run `git add` before the first commit.
 
+### D-16 · `products.csv` = single source of truth; dataset-derived tables stay out of git — `Accepted`
+- **Context:** Raw data is 3 JSON files, train imbalanced (2,546–11,694 per class).
+- **Decision:** `src/prepare_data.py` builds `data/products.csv` (`id, path, split, class, title, brand`): train balanced to 2,000/class (seed 42) + all val + all test = 45,000 rows. Ids like `train_74810` (unique, split visible). `path` relative to `dataset_root` so the same csv works on Mac and Kaggle. `data/*.csv` git-ignored (titles/brands are dataset content); rebuilt in seconds by the script.
+- **Alternatives:** Commit the csv (licence risk); each script reads the JSON itself (logic duplicated, risk of mismatched splits).
+- **Why:** One table → every script agrees on ids, splits, labels. Deterministic rebuild → nothing to store.
+- **Finding:** 3,742 products (8%) have **no title** (608 in test), concentrated in sherwani (1,110) and lehenga (926); 1,058 more have ≤2 words. → Title captions alone can't cover every image: templates (from class) + Qwen attributes must fill the gap. Our own files (e.g. `test_queries.jsonl`) can still be committed.
+- **Interview angle:** *"How did you handle imbalanced classes?"* → balanced subsampling of train; val/test were already balanced so scores are fair.
+
+### D-17 · Rule-based title cleaning (`clean_title`) — `Accepted`
+- **Context:** Data rule 3. Titles mix useful words (colour, fabric, garment) with noise: HTML codes (`&amp;`), product codes (`VCK1293`, `_DSDC23`), sizes (`Free Size`, `38+margin`), pack counts, brand names, and the placeholder `"N/A"` (6,445 titles) / `"See Designs"`.
+- **Decision:** In `src/prepare_data.py`: placeholders → empty; HTML decode; lowercase; remove brand (whole word, skip "Generic"); `&` → "and"; punctuation → space; **drop every word containing a digit**; remove filler (`free size`, `pack of`, `pairs`…). Raw `title` kept, new column `title_clean`.
+- **Alternatives:** LLM rewriting of every title (slow, costs GPU, harder to test); keep raw titles (noise in captions).
+- **Why:** Six short rules cover most noise, run in seconds, are unit-tested on real titles. Punctuation is split *before* dropping digit-words — a test caught that `Kurti(VCK1293_Blue` otherwise lost "kurti" and "blue".
+- **Known limits:** brands not in the `brand` column stay (`sri sai's fashion`, `floojo`); fragments of codes without digits stay (`ge ss`). Accepted: CLIP learns little from rare words; templates + Qwen captions add clean signal.
+- **Found for step 6 (rule 2):** some titles contradict their label — e.g. class `gowns` with title "Blue A-Line Cotton Striped Kurti for Women" or "Salwar Suit Set". Captions must be checked against the class before use.
+- **Interview angle:** *"Why rules and not an LLM?"* → cheap, deterministic, testable; spend GPU only where rules can't help (attributes from pixels). *"How do you know the cleaner works?"* → pytest on real examples, plus before/after spot checks; the test caught a real bug.
+
 <!-- Template for new decisions:
 ### D-xx · Title — `Status`
 - **Context:**
@@ -150,6 +169,7 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 | Python 3.11.18 | Language runtime | Match Kaggle (D-01) | Mac + Kaggle | Installed (`.venv`) |
 | uv 0.13.15 | Python versions, venv, packages | One fast tool (D-02) | Mac | Installed |
 | Git + GitHub | Version control, code transfer to Kaggle | Industry standard; Kaggle clones from it | Mac + Kaggle | In use: github.com/JalajMadaan/outfit-finder (public) |
+| pytest 9.2.0 | Runs unit tests in `tests/` | Prove data/metric code works on known examples | Mac + Kaggle | Installed |
 | nbstripout 0.9.2 | Git filter that strips notebook outputs | Keep embedded dataset images out of git (D-15) | Mac | Installed |
 | Kaggle Notebooks | Free GPU (T4/P100) | Training + bulk embedding (D-03) | Cloud | Pending account |
 | Hugging Face Hub | Stores model weights | Not in git (D-09) | Cloud | Pending account |
@@ -185,6 +205,12 @@ In VS Code: Cmd+Shift+P → "Python: Select Interpreter" → `.venv`.
 1. Set `dataset_root` in `configs/data.yaml` to where IndoFashion is unzipped.
 2. `python src/make_sample.py --config configs/data.yaml` → `data/sample/images/*.jpeg` + `data/sample/sample.csv`.
 3. Check: prints "copied 50 images" and 3–4 per class; `git status -uall data/` shows only `sample.csv`.
+
+### Build products.csv
+`python src/prepare_data.py --config configs/data.yaml` → `data/products.csv` (45,000 rows). Check: the printed table shows 2000 / 500 / 500 for every class.
+
+### Run tests
+`pytest tests/ -v` (from the project root, with `.venv` active). All must pass before pushing.
 
 ### Add a new library
 1. `uv pip install <lib>` 2. `uv pip freeze | grep <lib>` 3. add `<lib>==<version>  # why` to `requirements.txt` 4. add a row to the tooling table.
