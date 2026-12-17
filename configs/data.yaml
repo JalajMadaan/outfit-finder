@@ -21,8 +21,9 @@ resize:
 
 dedupe:
   # Train image with cosine > threshold to any test image = leak (data rule 1).
-  # Plan said 0.95, but a pair check showed 0.95-0.97 = different sarees in the same seller photo
-  # template, while true copies are ~0.985. Provisional 0.98; final value picked by viewing pairs (D-18).
+  # Plan said 0.95. Picked by viewing pairs on the full run (D-18):
+  # > 0.98 = same photo / same product / colour variant of one listing; 0.97-0.98 = mostly look-alikes.
+  # 0.98 drops 1,017 train images (3.4%); 0.95 would drop 8,812 (29%), mostly good data.
   threshold: 0.98
   matches_csv: data/dedupe_matches.csv  # every train image's closest test image, for calibration
   batch_size: 256
