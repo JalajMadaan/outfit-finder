@@ -17,6 +17,7 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 
 | Date | Week | What we did | Why / notes |
 |------|------|-------------|-------------|
+| 2026-12-17 | 2 | **First full Kaggle run** (GPU T4, ~25 min): products 2000/500/500 ✔, resize 45k ✔, dedupe 30k train × 7.5k test. Train images with a test match > 0.90: 26,730 · > 0.93: 19,005 · **> 0.95: 9,196 (31% of train!)** · > 0.97: 2,093 · > 0.98: 994 · > 0.99: 473. Log revealed (1) QuickGELU mismatch → fixed (D-20), dedupe to be rerun; (2) Kaggle is Python 3.13 (D-01 corrected). Lesson: resize is CPU-only but ran in a GPU session (~15 min idle GPU) → next time split CPU and GPU sessions | The plan's 0.95 would have thrown away 31% of training data. Final threshold after viewing pairs from the corrected model (D-18) |
 | 2026-12-17 | 2 | Kaggle phone verified. Wrote `src/resize_images.py`, `src/dedupe.py`, `src/show_pairs.py`, `notebooks/kaggle_prepare_data.ipynb`; `--dataset-root` override instead of a second config. Local smoke test (`--limit 100`): resize 300 images < 1 s; dedupe on MPS ~30 s. **Flag: 0.95 threshold flagged 24/100 — pairs show only 0.985 was a true copy** | D-18 (threshold calibration), D-19 (resize) |
 | 2026-12-16 | 2 | Title cleaning: `clean_title()` + `title_clean` column; `tests/test_clean_title.py` (4 tests, pass); pytest added. 3,751 empty cleaned titles (3,742 "N/A" + 9 junk/brand-only). Tests caught 2 bugs: glued codes deleting real words, "N/A" → "n a" | D-17. Some titles contradict labels (gown titled "kurti") → handle in captions step |
 | 2026-12-16 | 2 | `src/prepare_data.py` → `data/products.csv`: 45,000 rows (train 2,000×15, val 500×15, test 500×15), ids unique. 3,742 missing titles (mostly sherwani, lehenga) | D-16. Week 2 order agreed: products → clean titles → resize → dedupe → Qwen attributes → captions (Qwen last: most GPU-expensive, don't run on images dedupe will drop) |
@@ -49,6 +50,7 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 - **Alternatives:** Use 3.13 locally.
 - **Why:** Same version as Kaggle → fewer "works on my machine" bugs. ML libraries (`faiss-cpu`, `open_clip_torch`, `torch`) are most battle-tested on 3.11.
 - **Trade-offs:** Need a second Python installed (handled by uv, D-02).
+- **Correction (2026-12-17):** The Kaggle log shows Kaggle now runs **Python 3.13**, not 3.11. Our code runs on both; we keep 3.11 locally and only install the libraries Kaggle lacks (`open-clip-torch`) instead of the full pinned `requirements.txt`. Revisit if a version difference ever causes a bug.
 - **Interview angle:** *"How do you make local and cloud environments match?"* → pin the Python version and package versions (`requirements.txt`), use a virtual env, test the same commands in both places.
 
 ### D-02 · `uv` for Python versions, virtual env and packages — `Accepted`
@@ -161,6 +163,13 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 - **Decision:** `src/resize_images.py`: keep aspect ratio, short side = 224, no crop, JPEG q90, file `{id}.jpg`; resumable (skips existing files). On Kaggle the 45k files are zipped into `images_224.zip` and saved as a private Kaggle dataset with `products.csv`, dedupe outputs and model A embeddings.
 - **Why:** Every later step reads small files → faster. No crop → training can still use random crops. One zip is faster to save/attach than 45k files.
 - **Interview angle:** *"Why not resize to exactly 224×224?"* → squashing distorts garments; cropping now loses information we might want for augmentation. CLIP's own preprocess does the final centre crop.
+
+### D-20 · Load OpenAI CLIP as `ViT-B-32-quickgelu` — `Accepted` (corrects D-04)
+- **Context:** The Kaggle log showed `UserWarning: QuickGELU mismatch ... pretrained tag 'openai' (quick_gelu=True)`. OpenAI trained CLIP with the QuickGELU activation; `"ViT-B-32"` in open_clip uses standard GELU, so the weights ran in a slightly different network. Missed earlier because local runs filtered warnings.
+- **Decision:** Model name `ViT-B-32-quickgelu` (+ `pretrained: openai`), stored once in `configs/data.yaml → clip`, read by every script and the notebook.
+- **Measured (50 val images):** GELU top-1/3/5 = 44/80/84% → QuickGELU 46/78/82%. Within noise at n=50, but QuickGELU is the correct model; all embeddings (dedupe, Week 3 FAISS) are recomputed with it.
+- **Lesson:** read warnings, never filter them blindly.
+- **Interview angle:** *"Did you use the pretrained model correctly?"* → the activation must match training; a silent mismatch gives plausible but wrong embeddings — a classic bug that only a warning reveals.
 
 <!-- Template for new decisions:
 ### D-xx · Title — `Status`

@@ -3,6 +3,12 @@
 
 dataset_root: ~/Downloads/indofashion_dataset   # folder with images/ and {train,val,test}_data.json
 
+# Model A. "-quickgelu": OpenAI trained CLIP with the QuickGELU activation; plain "ViT-B-32"
+# loads the same weights with standard GELU, which is a slightly different model (D-20).
+clip:
+  model: ViT-B-32-quickgelu
+  pretrained: openai
+
 products:
   train_per_class: 2000         # balances train (raw: 2,546-11,694 per class) -> 30,000 images
   out_csv: data/products.csv    # git-ignored: titles/brands are dataset content

@@ -37,7 +37,7 @@ I am building this **to learn**, and to be interview-ready on CLIP, contrastive 
 
 | Decision | Choice |
 |----------|--------|
-| CLIP library | `open_clip_torch`: `open_clip.create_model_and_transforms("ViT-B-32", pretrained="openai")` |
+| CLIP library | `open_clip_torch`: `open_clip.create_model_and_transforms("ViT-B-32-quickgelu", pretrained="openai")`. The `-quickgelu` name matches the activation OpenAI trained with (plain `"ViT-B-32"` gives a mismatch warning and a slightly different model). Model name lives in `configs/data.yaml` → `clip` |
 | Fine-tuning | Symmetric contrastive (InfoNCE) loss, same as pretraining (FLYP style). lr 1e-5, weight decay 0.1, AdamW, cosine schedule with warmup, batch 128, 5 epochs, mixed precision (`torch.autocast`). Keep best epoch by validation Recall@5 |
 | Mini-CLIP | `timm` ResNet-50 (ImageNet weights) + Hugging Face DistilBERT, linear projections to 256-d, L2 normalised, learnable temperature (init 1/0.07, clamped) |
 | Search | `faiss-cpu`, `IndexFlatIP`, vectors L2-normalised (inner product = cosine). One index per model |

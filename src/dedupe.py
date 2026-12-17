@@ -95,7 +95,7 @@ def main() -> None:
 
     device = pick_device()
     print("device:", device)
-    model, _, preprocess = open_clip.create_model_and_transforms("ViT-B-32", pretrained="openai")
+    model, _, preprocess = open_clip.create_model_and_transforms(cfg["clip"]["model"], pretrained=cfg["clip"]["pretrained"])
     model = model.to(device).eval()
 
     vecs, ids = {}, {}
