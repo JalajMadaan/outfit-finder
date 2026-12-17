@@ -17,6 +17,7 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 
 | Date | Week | What we did | Why / notes |
 |------|------|-------------|-------------|
+| 2026-12-17 | 2 | Kaggle phone verified. Wrote `src/resize_images.py`, `src/dedupe.py`, `src/show_pairs.py`, `notebooks/kaggle_prepare_data.ipynb`; `--dataset-root` override instead of a second config. Local smoke test (`--limit 100`): resize 300 images < 1 s; dedupe on MPS ~30 s. **Flag: 0.95 threshold flagged 24/100 — pairs show only 0.985 was a true copy** | D-18 (threshold calibration), D-19 (resize) |
 | 2026-12-16 | 2 | Title cleaning: `clean_title()` + `title_clean` column; `tests/test_clean_title.py` (4 tests, pass); pytest added. 3,751 empty cleaned titles (3,742 "N/A" + 9 junk/brand-only). Tests caught 2 bugs: glued codes deleting real words, "N/A" → "n a" | D-17. Some titles contradict labels (gown titled "kurti") → handle in captions step |
 | 2026-12-16 | 2 | `src/prepare_data.py` → `data/products.csv`: 45,000 rows (train 2,000×15, val 500×15, test 500×15), ids unique. 3,742 missing titles (mostly sherwani, lehenga) | D-16. Week 2 order agreed: products → clean titles → resize → dedupe → Qwen attributes → captions (Qwen last: most GPU-expensive, don't run on images dedupe will drop) |
 | 2026-12-15 | 1 | First commit `e329217` pushed to https://github.com/JalajMadaan/outfit-finder (public). **Week 1 complete** | Kaggle clones from here; Streamlit deploys from here |
@@ -149,6 +150,18 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 - **Found for step 6 (rule 2):** some titles contradict their label — e.g. class `gowns` with title "Blue A-Line Cotton Striped Kurti for Women" or "Salwar Suit Set". Captions must be checked against the class before use.
 - **Interview angle:** *"Why rules and not an LLM?"* → cheap, deterministic, testable; spend GPU only where rules can't help (attributes from pixels). *"How do you know the cleaner works?"* → pytest on real examples, plus before/after spot checks; the test caught a real bug.
 
+### D-18 · Dedupe threshold calibrated by looking at pairs, not fixed at 0.95 — `Proposed` (final value after full Kaggle run)
+- **Context:** Data rule 1 said CLIP similarity > 0.95 = near-duplicate. Smoke test (100 train × 100 test sarees): 24/100 train images flagged. Viewing the pairs: only the 0.985 pair was the same photo; 0.95–0.972 pairs were **different sarees** (different colours) in the same seller photo template (same model, pose, white background).
+- **Decision:** Save every train image's closest test match (`data/dedupe_matches.csv`); view sample pairs per band with `src/show_pairs.py`; set the threshold at the lowest band where pairs are true copies. Provisional: 0.98 (config value).
+- **Alternatives:** Keep 0.95 (would drop many legitimate products → less training data, no leakage gain); add a perceptual-hash pixel check (extra dependency; maybe later if bands are ambiguous).
+- **Why:** A threshold is a property of the model + data, so it must be measured on this data. Catalogue photos make CLIP image-image similarity high even for different products.
+- **Interview angle:** *"How did you choose the dedupe threshold?"* → saved all nearest-neighbour scores, looked at pairs per similarity band, picked where pairs became true copies. *"What's the cost of setting it too low / too high?"* → too low: throw away good training data; too high: leaks remain and the test score is inflated.
+
+### D-19 · Resize once to short side 224, store as one zip on Kaggle — `Accepted`
+- **Decision:** `src/resize_images.py`: keep aspect ratio, short side = 224, no crop, JPEG q90, file `{id}.jpg`; resumable (skips existing files). On Kaggle the 45k files are zipped into `images_224.zip` and saved as a private Kaggle dataset with `products.csv`, dedupe outputs and model A embeddings.
+- **Why:** Every later step reads small files → faster. No crop → training can still use random crops. One zip is faster to save/attach than 45k files.
+- **Interview angle:** *"Why not resize to exactly 224×224?"* → squashing distorts garments; cropping now loses information we might want for augmentation. CLIP's own preprocess does the final centre crop.
+
 <!-- Template for new decisions:
 ### D-xx · Title — `Status`
 - **Context:**
@@ -215,8 +228,13 @@ In VS Code: Cmd+Shift+P → "Python: Select Interpreter" → `.venv`.
 ### Add a new library
 1. `uv pip install <lib>` 2. `uv pip freeze | grep <lib>` 3. add `<lib>==<version>  # why` to `requirements.txt` 4. add a row to the tooling table.
 
-### Run on Kaggle
-_To be added in Week 2–4._
+### Run on Kaggle (data prep)
+1. Laptop: smoke-test with `--limit 100`, `pytest tests/`, `git push`.
+2. Kaggle → Create → New Notebook → File → Import Notebook → `notebooks/kaggle_prepare_data.ipynb` (or upload it).
+3. Right panel: Add Input → `validmodel/indo-fashion-dataset`; Accelerator → GPU T4; Internet → On.
+4. Run All. Look at the pair images and decide the threshold (D-18).
+5. Save Version → Output tab → **New Dataset** (private), name `outfit-finder-prepared`.
+6. **Stop the session** (top right power button) so GPU hours stop counting.
 
 ### Deploy an app
 _To be added in Week 3._

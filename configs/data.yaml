@@ -8,6 +8,22 @@ products:
   out_csv: data/products.csv    # git-ignored: titles/brands are dataset content
   seed: 42
 
+resize:
+  short_side: 224               # CLIP input size; keep aspect ratio, no crop (training can still crop)
+  out_dir: data/images_224      # one file per product: {id}.jpg (git-ignored)
+  jpeg_quality: 90
+
+dedupe:
+  # Train image with cosine > threshold to any test image = leak (data rule 1).
+  # Plan said 0.95, but a pair check showed 0.95-0.97 = different sarees in the same seller photo
+  # template, while true copies are ~0.985. Provisional 0.98; final value picked by viewing pairs (D-18).
+  threshold: 0.98
+  matches_csv: data/dedupe_matches.csv  # every train image's closest test image, for calibration
+  batch_size: 256
+  num_workers: 2                # parallel image loading (Kaggle has 4 CPU cores)
+  report_csv: data/leaks.csv    # train ids to drop, with the test id they copy
+  emb_dir: data/embeddings      # model A image vectors, reused for FAISS in Week 3
+
 sample:
   split: val            # develop on val, never on test (see docs/DECISIONS.md D-14)
   size: 50              # spread as evenly as possible over the 15 classes

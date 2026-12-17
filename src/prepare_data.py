@@ -79,9 +79,11 @@ def balance(df: pd.DataFrame, per_class: int, seed: int) -> pd.DataFrame:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default="configs/data.yaml")
-    cfg = yaml.safe_load(open(parser.parse_args().config))
+    parser.add_argument("--dataset-root", help="overrides dataset_root in the config (e.g. on Kaggle)")
+    args = parser.parse_args()
+    cfg = yaml.safe_load(open(args.config))
 
-    root = Path(cfg["dataset_root"]).expanduser()
+    root = Path(args.dataset_root or cfg["dataset_root"]).expanduser()
     p = cfg["products"]
 
     train = balance(load_split(root, "train"), p["train_per_class"], p["seed"])
