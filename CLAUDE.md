@@ -71,7 +71,7 @@ Classes: saree, women kurta, leggings & salwar, palazzo, lehenga, dupatta, blous
 
 ### Data rules (never break these)
 
-1. **No leakage:** no test image, or near-duplicate of one, may appear in training. Dedupe with CLIP similarity > 0.95 across train/test.
+1. **No leakage:** no test image, or near-duplicate of one, may appear in training. Dedupe with CLIP similarity > **0.98** across train/test (plan said 0.95; calibrated by viewing pairs, see `docs/DECISIONS.md` D-18). Leaks listed in `data/leaks.csv` (1,017 train ids) and must be excluded from training.
 2. Captions must never contradict the true `class_label`.
 3. Remove brand names, sizes and product codes from titles before using them as captions.
 4. Never commit images, model weights, or API keys/tokens to git. Use `.env` (git-ignored) for secrets.
