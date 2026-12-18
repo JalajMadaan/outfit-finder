@@ -17,6 +17,7 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 
 | Date | Week | What we did | Why / notes |
 |------|------|-------------|-------------|
+| 2026-12-19 | 2 | Kaggle CLI set up (D-21). Verified `jalajkumar007/outfit-finder-prepared` (995 MB): embeddings present; **leaks.csv = 1,017 rows** ✔ (QuickGELU run). Kaggle **auto-unzipped** `images_224.zip` → images at `outputs/images_224/images_224/*.jpg` in the dataset | Future notebooks read images directly, no unzip. Dataset also contains the repo clone (`outfit-finder/`) — harmless clutter; avoid next time by cloning to `/kaggle/temp` |
 | 2026-12-19 | 2 | Saved Kaggle version "notebook kaggle dedupe" (Save & Run All: **1 h 9 min on GPU T4**, expected ~25 min — most of it resize reading `/kaggle/input` with the GPU idle). Created private Kaggle dataset **`outfit-finder-prepared`** from its output: `images_224.zip` (843 MB), `products.csv` (7.15 MB), `leaks.csv` (28.9 kB), `dedupe_matches.csv` (860 kB), `embeddings/`. **Steps 1–4 of Week 2 done.** | Later notebooks attach this dataset instead of redoing resize/dedupe. Lessons: CPU-only steps without GPU; clone repo to `/kaggle/temp` so code isn't saved as output; time before estimating |
 | 2026-12-17 | 2 | Dedupe rerun with QuickGELU (warning gone): > 0.95: 8,812 · > 0.97: 2,152 · > 0.98: 1,017 · > 0.99: 485. Viewed pairs per band → **threshold 0.98 final**, 1,017 leaks in `leaks.csv` | D-18 accepted. Counts roughly double per 0.01 step down = look-alikes being swept in, not more copies |
 | 2026-12-17 | 2 | **First full Kaggle run** (GPU T4, ~25 min): products 2000/500/500 ✔, resize 45k ✔, dedupe 30k train × 7.5k test. Train images with a test match > 0.90: 26,730 · > 0.93: 19,005 · **> 0.95: 9,196 (31% of train!)** · > 0.97: 2,093 · > 0.98: 994 · > 0.99: 473. Log revealed (1) QuickGELU mismatch → fixed (D-20), dedupe to be rerun; (2) Kaggle is Python 3.13 (D-01 corrected). Lesson: resize is CPU-only but ran in a GPU session (~15 min idle GPU) → next time split CPU and GPU sessions | The plan's 0.95 would have thrown away 31% of training data. Final threshold after viewing pairs from the corrected model (D-18) |
@@ -179,6 +180,15 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 - **Lesson:** read warnings, never filter them blindly.
 - **Interview angle:** *"Did you use the pretrained model correctly?"* → the activation must match training; a silent mismatch gives plausible but wrong embeddings — a classic bug that only a warning reveals.
 
+### D-21 · Kaggle CLI with an API token in `.env` — `Accepted`
+- **Context:** Checking Kaggle runs and outputs through the web UI meant many screenshots and menu hunting.
+- **Decision:** Official `kaggle` CLI (2.2.5) in `.venv`. New-style API token (Settings → API Tokens → Generate New Token) stored as `KAGGLE_API_TOKEN=...` in project `.env` (git-ignored, `chmod 600`). Load before use: `set -a && source .env && set +a`.
+- **Alternatives:** `~/.kaggle/access_token` or legacy `kaggle.json` (legacy key: one per account, re-creating expires the old one); keep using the web UI.
+- **Why:** Claude can check run status, list/download dataset files and push notebooks directly → faster loop, fewer manual steps. `.env` keeps all project secrets (Kaggle now, Hugging Face in Week 5) in one ignored file.
+- **Security notes:** A first token was pasted in chat → revoked. The current token was also shared in chat → **rotate it when the project ends or if the chat is shared**. Never print the token in commands or logs.
+- **Gotcha:** `kaggle==2.2.5` imports `six` without declaring it → `pip install six`.
+- **Interview angle:** *"How do you manage secrets?"* → `.env` / secret manager, outside git, least-privilege file permissions, rotate on any exposure.
+
 <!-- Template for new decisions:
 ### D-xx · Title — `Status`
 - **Context:**
@@ -201,6 +211,7 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 | Git + GitHub | Version control, code transfer to Kaggle | Industry standard; Kaggle clones from it | Mac + Kaggle | In use: github.com/JalajMadaan/outfit-finder (public) |
 | pytest 9.2.0 | Runs unit tests in `tests/` | Prove data/metric code works on known examples | Mac + Kaggle | Installed |
 | nbstripout 0.9.2 | Git filter that strips notebook outputs | Keep embedded dataset images out of git (D-15) | Mac | Installed |
+| Kaggle CLI 2.2.5 | Talk to Kaggle from the terminal | Check runs, fetch outputs, push notebooks without the web UI (D-21) | Mac | Installed; token in `.env` |
 | Kaggle Notebooks | Free GPU (T4/P100) | Training + bulk embedding (D-03) | Cloud | Pending account |
 | Hugging Face Hub | Stores model weights | Not in git (D-09) | Cloud | Pending account |
 | Streamlit Community Cloud | Hosts the two apps | Free Python app hosting (D-08) | Cloud | Pending account |
@@ -238,6 +249,16 @@ In VS Code: Cmd+Shift+P → "Python: Select Interpreter" → `.venv`.
 
 ### Build products.csv
 `python src/prepare_data.py --config configs/data.yaml` → `data/products.csv` (45,000 rows). Check: the printed table shows 2000 / 500 / 500 for every class.
+
+### Use the Kaggle CLI (laptop)
+```bash
+set -a && source .env && set +a                                  # load KAGGLE_API_TOKEN
+kaggle datasets list --mine                                      # my datasets
+kaggle datasets files jalajkumar007/outfit-finder-prepared       # files in a dataset
+kaggle datasets download jalajkumar007/outfit-finder-prepared -f outputs/leaks.csv -p <dir>
+kaggle kernels status jalajkumar007/<notebook-slug>              # is a run finished?
+kaggle kernels output jalajkumar007/<notebook-slug> -p <dir>     # download a run's outputs
+```
 
 ### Run tests
 `pytest tests/ -v` (from the project root, with `.venv` active). All must pass before pushing.

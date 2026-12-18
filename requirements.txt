@@ -9,4 +9,6 @@ pyyaml==6.0.5             # read config files
 matplotlib==3.11.2        # plots in the notebook
 ipykernel==7.4.0          # lets VS Code run notebooks with our .venv
 pytest==9.2.0             # runs the tests in tests/
-nbstripout==0.9.2        # git filter: strips notebook outputs (embedded dataset images) before commit
+kaggle==2.2.5             # Kaggle CLI: check runs, download outputs, push notebooks (laptop only)
+six==1.17.0               # needed by kaggle 2.2.5 but not declared by it (packaging bug)
+nbstripout==0.9.2       # git filter: strips notebook outputs (embedded dataset images) before commit
