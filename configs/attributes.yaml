@@ -20,12 +20,42 @@ choices:
   work: [embroidered, zari, sequin, mirror, printed, block print, bandhani, woven, plain, unknown]
   occasion: [wedding, festive, party, casual, office, unknown]
 
+# Words models use that mean a value in our lists (trial 1: both models said "festival", not "festive").
+# Applied after lowercasing, before checking the lists.
+synonyms:
+  festival: festive
+  festivals: festive
+  embroidery: embroidered
+  print: printed
+  prints: printed
+  block printed: block print
+  zari work: zari
+  sequins: sequin
+  sequined: sequin
+  mirror work: mirror
+  golden: gold
+  gray: grey
+  multi-colour: multicolour
+  multicolor: multicolour
+  multi-color: multicolour
+  multi colour: multicolour
+  multicoloured: multicolour
+  off-white: cream
+  ivory: cream
+  polyester: synthetic
+
 # {garment} is filled with the true class name; {lists} with the choices above.
 # Telling the model the garment keeps it from re-classifying, and keeps captions consistent with the label (data rule 2).
+# v2 rules come from the trial-1 eye check (D-23).
 prompt: |
   This product photo shows a {garment}.
-  Describe it by choosing exactly one value for each key from its list:
+  Label the {garment} itself: ignore the background, the model's skin and any other clothes worn with it.
+  Choose exactly one value for each key from its list:
   {lists}
-  If you cannot tell from the photo, use "unknown".
+  Rules:
+  - colour: the main colour of the {garment}. If the photo shows several items in different colours, or no single colour dominates, use "multicolour".
+  - fabric: only if you can tell from the look (shine, sheerness, texture). Otherwise "unknown".
+  - work: the main decoration. Use "plain" if there is no visible print, embroidery or other decoration. zari = gold or silver metallic thread; bandhani = small tie-dye dots; block print = repeated stamped motifs.
+  - occasion: wedding = heavy, rich or bridal; festive = festivals and pujas; party = evening wear; casual = everyday wear; office = simple formal workwear.
   Answer with JSON only, in this format:
   {{"colour": "...", "fabric": "...", "work": "...", "occasion": "..."}}

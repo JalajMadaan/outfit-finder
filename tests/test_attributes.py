@@ -32,6 +32,18 @@ def test_broken_answer_gives_all_unknown():
     assert parse_answer('{"colour": "red", ', CHOICES)["colour"] == "unknown"  # cut-off JSON
 
 
+def test_synonyms_are_mapped_before_checking_lists():
+    raw = '{"colour": "Multi-Color", "fabric": "polyester", "work": "zari work", "occasion": "festival"}'
+    assert parse_answer(raw, CHOICES, CFG["synonyms"]) == {
+        "colour": "multicolour", "fabric": "synthetic", "work": "zari", "occasion": "festive"}
+    assert parse_answer(raw, CHOICES)["occasion"] == "unknown"  # without synonyms, trial-1 behaviour
+
+
+def test_every_synonym_points_to_a_real_choice():
+    all_choices = {v for values in CHOICES.values() for v in values}
+    assert set(CFG["synonyms"].values()) <= all_choices  # a typo in the config would silently do nothing
+
+
 def test_prompt_has_garment_and_lists():
     prompt = build_prompt(CFG["prompt"], "men kurta", CHOICES)
     assert "men kurta" in prompt

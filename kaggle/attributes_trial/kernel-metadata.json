@@ -7,7 +7,7 @@
   "is_private": true,
   "enable_gpu": true,
   "enable_internet": true,
-  "dataset_sources": ["jalajkumar007/outfit-finder-prepared"],
+  "dataset_sources": ["jalajkumar007/outfit-finder-prepared", "validmodel/indo-fashion-dataset"],
   "competition_sources": [],
   "kernel_sources": []
 }
