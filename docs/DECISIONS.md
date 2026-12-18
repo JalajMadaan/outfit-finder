@@ -212,7 +212,7 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 | pytest 9.2.0 | Runs unit tests in `tests/` | Prove data/metric code works on known examples | Mac + Kaggle | Installed |
 | nbstripout 0.9.2 | Git filter that strips notebook outputs | Keep embedded dataset images out of git (D-15) | Mac | Installed |
 | Kaggle CLI 2.2.5 | Talk to Kaggle from the terminal | Check runs, fetch outputs, push notebooks without the web UI (D-21) | Mac | Installed; token in `.env` |
-| Kaggle Notebooks | Free GPU (T4/P100) | Training + bulk embedding (D-03) | Cloud | Pending account |
+| Kaggle Notebooks | Free GPU (T4/P100) | Training + bulk embedding (D-03) | Cloud | In use (user `jalajkumar007`, phone verified) |
 | Hugging Face Hub | Stores model weights | Not in git (D-09) | Cloud | Pending account |
 | Streamlit Community Cloud | Hosts the two apps | Free Python app hosting (D-08) | Cloud | Pending account |
 | Weights & Biases | Training charts | Optional tracking | Cloud | Optional |

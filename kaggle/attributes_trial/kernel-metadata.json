@@ -1,0 +1,13 @@
+{
+  "id": "jalajkumar007/outfit-finder-attributes-trial",
+  "title": "outfit-finder attributes trial",
+  "code_file": "attributes_trial.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": ["jalajkumar007/outfit-finder-prepared"],
+  "competition_sources": [],
+  "kernel_sources": []
+}

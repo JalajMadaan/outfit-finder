@@ -1,0 +1,31 @@
+# Qwen2.5-VL attribute labelling (Week 2, step 5). See docs/DECISIONS.md D-22.
+# Fixed choices -> consistent, countable labels. Anything outside a list becomes "unknown".
+
+class_names_from: configs/data.yaml   # reuse the readable class names ("men kurta"), not a copy
+
+models:                               # Hugging Face model ids
+  3b: Qwen/Qwen2.5-VL-3B-Instruct
+  7b: Qwen/Qwen2.5-VL-7B-Instruct
+
+dtype: float16          # T4 has no bfloat16 support; float16 halves memory vs float32
+batch_size: 8           # images per generate() call
+max_new_tokens: 60      # the JSON answer is ~30 tokens
+seed: 42
+
+choices:
+  colour: [red, maroon, pink, orange, yellow, mustard, green, olive, teal, blue, navy, purple,
+           lavender, white, cream, beige, gold, silver, brown, grey, black, peach, multicolour, unknown]
+  fabric: [silk, cotton, georgette, chiffon, net, velvet, rayon, satin, crepe, linen, leather,
+           synthetic, unknown]
+  work: [embroidered, zari, sequin, mirror, printed, block print, bandhani, woven, plain, unknown]
+  occasion: [wedding, festive, party, casual, office, unknown]
+
+# {garment} is filled with the true class name; {lists} with the choices above.
+# Telling the model the garment keeps it from re-classifying, and keeps captions consistent with the label (data rule 2).
+prompt: |
+  This product photo shows a {garment}.
+  Describe it by choosing exactly one value for each key from its list:
+  {lists}
+  If you cannot tell from the photo, use "unknown".
+  Answer with JSON only, in this format:
+  {{"colour": "...", "fabric": "...", "work": "...", "occasion": "..."}}
