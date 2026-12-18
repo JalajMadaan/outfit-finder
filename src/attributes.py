@@ -118,15 +118,22 @@ def main() -> None:
     choices, synonyms = cfg["choices"], cfg.get("synonyms", {})
 
     rows = pick_rows(pd.read_csv(args.products), args.split, args.limit, cfg["seed"])
-    print(f"{len(rows)} {args.split} images, model {args.model}")
+    out = Path(args.out)
+    # Resume: skip ids already in the output file, so a stopped run doesn't redo hours of work.
+    done = set(pd.read_csv(out)["id"]) if out.exists() else set()
+    rows = rows[~rows["id"].isin(done)]
+    print(f"{len(rows)} {args.split} images to label ({len(done)} already done), model {args.model}", flush=True)
+    if rows.empty:
+        return
 
     t0 = time.time()
     model, processor = load_model(cfg["models"][args.model], cfg["dtype"])
     print(f"model loaded in {time.time() - t0:.0f}s")
 
-    records, bs = [], cfg["batch_size"]
+    bs = cfg["batch_size"]
     t0 = time.time()
     for start in range(0, len(rows), bs):
+        records = []
         batch = rows.iloc[start:start + bs]
         if args.dataset_root:  # original image: path column, e.g. images/val/123.jpeg
             paths = [Path(args.dataset_root) / p for p in batch["path"]]
@@ -136,11 +143,18 @@ def main() -> None:
         prompts = [build_prompt(cfg["prompt"], class_names[c], choices) for c in batch["class"]]
         for (_, row), raw in zip(batch.iterrows(), label_batch(model, processor, images, prompts, cfg["max_new_tokens"])):
             records.append({"id": row["id"], "class": row["class"], **parse_answer(raw, choices, synonyms), "raw": raw.strip()})
+        # Append after every batch: a crash or timeout loses at most one batch.
+        pd.DataFrame(records).to_csv(out, mode="a", header=not out.exists(), index=False)
+
+        n = min(start + bs, len(rows))
+        if n % 400 < bs or n == len(rows):  # a progress line about every 400 images
+            rate = (time.time() - t0) / n
+            print(f"  {n}/{len(rows)} ({n / len(rows):.0%}) | {rate:.2f} s/image | "
+                  f"about {rate * (len(rows) - n) / 60:.0f} min left", flush=True)
     secs = time.time() - t0
 
-    df = pd.DataFrame(records)
-    df.to_csv(args.out, index=False)
-    print(f"labelled {len(df)} in {secs:.0f}s = {secs / len(df):.2f} s/image -> {args.out}")
+    df = pd.read_csv(out)
+    print(f"labelled {len(rows)} in {secs:.0f}s = {secs / len(rows):.2f} s/image -> {out} ({len(df)} rows total)")
     for key in KEYS:
         print(f"  {key:9s} unknown: {(df[key] == 'unknown').mean():.0%}")
 
