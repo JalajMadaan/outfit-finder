@@ -1,0 +1,51 @@
+# Captions = the texts paired with each image for contrastive training (Week 2, step 6). See D-26.
+
+products_csv: data/products.csv
+leaks_csv: data/leaks.csv                      # train ids dropped from training (dedupe, D-18)
+attributes_csvs: [data/attributes.csv, data/attributes_train.csv]   # Qwen labels; files that don't exist yet are skipped
+class_names_from: configs/data.yaml
+out_csv: data/captions.csv                     # git-ignored (built from dataset titles)
+splits: [train, val]                           # never test: no training text is ever built for test images
+
+# Every product gets these, so no image is left without text.
+templates:
+  - "a photo of a {garment}"
+  - "a {garment}"
+
+# Data rule 2: a title is dropped if it names another class's garment and none of its own.
+# Words are matched as whole words in the cleaned (lowercase) title.
+garment_words:
+  saree: [saree, sarees, sari]
+  women_kurta: [kurta, kurtas, kurti, kurtis]
+  leggings_and_salwars: [legging, leggings, salwar, salwars, patiala, churidar]
+  palazzos: [palazzo, palazzos]
+  lehenga: [lehenga, lehengas, lehnga, ghagra]
+  dupattas: [dupatta, dupattas, stole, chunni]
+  blouse: [blouse, blouses]
+  gowns: [gown, gowns, anarkali, dress, maxi]
+  dhoti_pants: [dhoti, dhotis]
+  petticoats: [petticoat, petticoats, underskirt, inskirt, shapewear]
+  mojaris_women: [mojari, mojaris, jutti, juttis, juti, jooti]
+  kurta_men: [kurta, kurtas]
+  nehru_jackets: [nehru, jacket, jackets, waistcoat, modi]
+  sherwanis: [sherwani, sherwanis]
+  mojaris_men: [mojari, mojaris, jutti, juttis, juti, jooti]
+
+# Attribute caption: "a {colour} {work} {garment} {occasion}", skipping unknown parts.
+# Fabric is not used (D-25). Work uses readable phrases.
+work_phrases:
+  embroidered: embroidered
+  zari: zari work
+  sequin: sequin work
+  mirror: mirror work
+  printed: printed
+  block print: block printed
+  bandhani: bandhani
+  woven: woven
+  plain: plain
+occasion_phrases:
+  wedding: for a wedding
+  festive: for festive wear
+  party: for a party
+  casual: for everyday wear
+  office: for office wear

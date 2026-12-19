@@ -17,6 +17,8 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 
 | Date | Week | What we did | Why / notes |
 |------|------|-------------|-------------|
+| 2026-12-19 | 2 | Step 6 (part 1): `src/captions.py`, `configs/captions.yaml`, `tests/test_captions.py` (16 tests pass). 104,259 captions for 36,483 train+val products; 2,137 contradicting titles dropped; no test or leaked ids in the file. Real `leaks.csv` (1,017) now in `data/` | D-26. Attribute captions added after train labelling finishes |
+| 2026-12-19 | 2 | **Decided to label train with Qwen** (option A). Train titles have a colour word only 46% of the time, decoration 36%, occasion 8% → attribute captions add the words shoppers search with. Added `--exclude` (skip the 1,017 leaks). Started `kaggle/attributes_train`: 28,983 images, est. ~7.5 h, 10 h cap, commit `91afbdd` | Enables a Week 5 ablation: captions with vs without Qwen attributes |
 | 2026-12-19 | 2 | **Attribute audit done** (Claude, blind, 50 stratified test images): colour 88%, work 88% (coarse groups), occasion 94% lenient; fabric dropped. Audit app kept in `tools/` for a later human colour check if wanted | D-25 |
 | 2026-12-19 | 2 | **Test labelling done** (`outfit-finder-attributes-test` v1, commit `4a838f3`): 7,500 rows / 7,500 unique ids, 6,804 s = 0.91 s/img (+133 s load) ≈ **2 GPU h**. Unknown: colour 0%, work 3%, occasion 0%, fabric 79%; 17 rows all-unknown (parse failures). Colour spread looks healthy (black 787 … multicolour 595). Occasion follows class strongly (lehenga 94% wedding, sherwani 98% wedding, salwars/palazzos 97% casual) — plausible, but occasion is largely predictable from class. Rare values barely used: bandhani 4, mirror 11 → don't build queries on them. Fabric: leather for mojaris ✔, "georgette" for palazzos/salwars doubtful. Saved locally as `data/attributes.csv` (git-ignored); master copy = Kaggle run output (attach via `kernel_sources`) | Next: human audit (~50 images), captions (step 6), decide on labelling train (~29k × 0.91 s ≈ 7.3 GPU h) |
 | 2026-12-19 | 2 | **Round 2 results** (7B, 100 val): prompt v2 @224 px 0.89 s/img — work unknown 39%→2%, occasion unknown 15%→0%, "festive" 13, "multicolour" 7; fabric unknown 37%→72% (honest: fabric not visible at 224 px). Original resolution: 1.04 s/img, 87–90% agreement with 224 px, no clear gain → **use 224 px**. Still missed: bandhani, 2 of 4 multi-colour packs. **Started test labelling**: `kaggle/attributes_test` (all 7,500 test, ~2 h, 4 h cap); script now appends after every batch, resumes, prints progress/ETA | D-23 accepted. Fabric too sparse for test queries; captions use fabric only when known |
@@ -237,6 +239,18 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 - **Tooling:** Streamlit added (`streamlit==1.68.0`, needed for the Week 3 UIs anyway); app verified headless with `streamlit.testing.v1.AppTest`. Images stay on the laptop.
 - **Interview angle:** *"How accurate are your VLM labels?"* → blind human audit on a stratified sample; per-attribute accuracy; avoided anchoring by hiding model answers.
 
+### D-26 · Captions: templates + label-checked titles + attribute captions; train/val only — `Accepted`
+- **Context:** Contrastive training needs (image, text) pairs. Titles are missing for 8% and often vague; some contradict the class label (data rule 2).
+- **Decision:** `src/captions.py` + `configs/captions.yaml` → `data/captions.csv` (`id, split, caption, source`; git-ignored).
+  - **template** (every product): "a photo of a {garment}", "a {garment}".
+  - **title**: cleaned title, **dropped if it names another class's garment and none of its own** (per-class garment word lists, whole-word match).
+  - **vlm**: "a {colour} {work} {garment} {occasion}" from Qwen labels, unknown parts skipped, fabric not used; filled once train labels exist.
+  - Only **train (minus the 1,017 leaks) + val**; **test never gets captions**.
+- **Result (before train attributes):** 36,483 products, 104,259 captions (2–3 per product). Label check dropped **2,137 titles (5.9%)** — mostly gowns 584 (titled "kurta/kurti"), leggings & salwars 537, dhoti pants 389 (titled "patiala salwar", "kurti").
+- **Alternatives:** keep all titles (teaches wrong garment words); drop products with conflicting titles entirely (loses images — they still get correct template captions).
+- **Why trust the class label over the title:** class labels were curated by the dataset authors; titles are seller marketing text.
+- **Interview angle:** *"How did you make sure captions didn't contradict labels?"* → keyword-based conflict check with the class as source of truth; dropped 6% of titles; unit-tested on real examples. *"Why several captions per image?"* → more varied correct text per image; one sampled per epoch acts like text augmentation.
+
 <!-- Template for new decisions:
 ### D-xx · Title — `Status`
 - **Context:**
@@ -298,6 +312,9 @@ In VS Code: Cmd+Shift+P → "Python: Select Interpreter" → `.venv`.
 
 ### Build products.csv
 `python src/prepare_data.py --config configs/data.yaml` → `data/products.csv` (45,000 rows). Check: the printed table shows 2000 / 500 / 500 for every class.
+
+### Build captions
+`python src/captions.py --config configs/captions.yaml` → `data/captions.csv`. Needs `data/products.csv`, `data/leaks.csv`, and (optional) `data/attributes_train.csv`. Check: summary table per split/source, "titles dropped" count, no `test_` ids.
 
 ### Use the Kaggle CLI (laptop)
 ```bash
