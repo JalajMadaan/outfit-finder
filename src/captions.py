@@ -8,6 +8,7 @@ Sources (column `source`):
   template - "a photo of a saree": every product, so no image is left without text
   title    - the cleaned seller title, only if it doesn't name a different garment (data rule 2)
   vlm      - "a maroon zari work saree for a wedding", from Qwen attributes (if labelled)
+  hinglish - "shaadi ke liye laal saree", template-based from the same attributes
 
 Only train (minus leaks) and val get captions; test never does.
 
@@ -56,6 +57,27 @@ def attribute_caption(garment: str, colour: str, work: str, occasion: str, cfg: 
     return f"{article} {text}"
 
 
+def hindi_adjective(word: str, feminine: bool) -> str:
+    """Hindi adjectives ending in -a take -i before a feminine noun: neela kurta / neeli kurti.
+
+    Applied to every word, so "gehra neela" -> "gehri neeli". Words not ending in -a stay (laal, gulabi, safed).
+    """
+    if not feminine:
+        return word
+    return " ".join(w[:-1] + "i" if w.endswith("a") else w for w in word.split())
+
+
+def hinglish_caption(label: str, colour: str, occasion: str, cfg: dict) -> str | None:
+    """'shaadi ke liye laal lehenga'; None if neither colour nor occasion is known."""
+    colour_word = None if colour in ("unknown", "multicolour") else cfg["hinglish_colour"].get(colour, colour)
+    if colour_word:
+        colour_word = hindi_adjective(colour_word, label in cfg["feminine_classes"])
+    occasion_word = cfg["hinglish_occasion"].get(occasion)
+    if not (colour_word or occasion_word):
+        return None
+    return " ".join(p for p in (occasion_word, colour_word, cfg["hinglish_garment"][label]) if p)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default="configs/captions.yaml")
@@ -85,6 +107,9 @@ def main() -> None:
             cap = attribute_caption(garment, a["colour"], a["work"], a["occasion"], cfg)
             if cap:
                 rows.append((p.id, p.split, cap, "vlm"))
+            hi = hinglish_caption(p.label, a["colour"], a["occasion"], cfg)
+            if hi:
+                rows.append((p.id, p.split, hi, "hinglish"))
 
     captions = pd.DataFrame(rows, columns=["id", "split", "caption", "source"])
     captions.to_csv(cfg["out_csv"], index=False)

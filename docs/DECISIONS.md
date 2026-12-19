@@ -17,6 +17,7 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 
 | Date | Week | What we did | Why / notes |
 |------|------|-------------|-------------|
+| 2026-12-19 | 2 | Step 7 (part 2): attribute queries (45 colour + 48 work/occasion) and 41 Hinglish queries → **194 test queries**. Hinglish caption templates + gender rule in `captions.py` (18 tests pass); captions get Hinglish rows once train labels exist | D-28. Waiting on: user review of Hinglish queries; train labelling run |
 | 2026-12-19 | 2 | Step 7 (part 1): 60 category test queries → `data/test_queries.jsonl` (500 relevant each). Flagged: Recall@5 capped at 1% with 500 relevant → metric choice in Week 3 | D-27. Next: Hinglish (method to decide) |
 | 2026-12-19 | 2 | Step 6 (part 1): `src/captions.py`, `configs/captions.yaml`, `tests/test_captions.py` (16 tests pass). 104,259 captions for 36,483 train+val products; 2,137 contradicting titles dropped; no test or leaked ids in the file. Real `leaks.csv` (1,017) now in `data/` | D-26. Attribute captions added after train labelling finishes |
 | 2026-12-19 | 2 | **Decided to label train with Qwen** (option A). Train titles have a colour word only 46% of the time, decoration 36%, occasion 8% → attribute captions add the words shoppers search with. Added `--exclude` (skip the 1,017 leaks). Started `kaggle/attributes_train`: 28,983 images, est. ~7.5 h, 10 h cap, commit `91afbdd` | Enables a Week 5 ablation: captions with vs without Qwen attributes |
@@ -257,6 +258,13 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 - **Rules:** each query means exactly one class (gendered where needed: "kurta"/"jutti" alone are ambiguous); no colour words. "bridal lehenga" / "wedding sherwani" allowed because every lehenga/sherwani is still relevant.
 - **Open issue for Week 3 (metrics):** with 500 relevant items, textbook Recall@5 = |relevant ∩ top5| / |relevant| is capped at 1% → report Precision@5 / hit-rate@5 for category queries; Recall@K is meaningful for queries with few relevant items.
 - **Interview angle:** *"Why several phrasings per class?"* → tests understanding of the garment, not one keyword. *"Why can Recall@K mislead?"* → when relevant sets are large, it's capped by K/|relevant|.
+
+### D-28 · Attribute + Hinglish test queries; template-based Hinglish captions — `Accepted` (Hinglish queries pending user review)
+- **Attribute queries (English):** chosen by counting rules in `configs/queries.yaml` so the selection is repeatable: per class, top 3 colours (no multicolour/unknown), top 2 coarse work groups, top 2 occasions; each needs ≥ 15 relevant test images and must cover ≤ 80% of the class (otherwise it's a category query in disguise, e.g. "embroidered lehenga" 436/500). Relevance = class AND Qwen test label (silver, ~88–94% accurate, D-25). Result: 45 colour + 48 work/occasion queries.
+- **Hinglish queries:** 41 drafted by Claude (18 category, 16 colour, 7 occasion — e.g. "dulhe ki sherwani", "neeli kurti", "shaadi ke liye laal saree"); relevance computed the same way; queries with < 10 relevant would be skipped (none were). `lang: hinglish` enables the Hinglish-only score.
+- **Totals:** `data/test_queries.jsonl` = **194 queries** (en: 60 category, 45 colour, 48 craft_occasion; hinglish: 18, 16, 7); every query ≥ 20 relevant; unique qids and texts (a duplicate "gents kurta" was caught by the check).
+- **Hinglish captions (training):** templates, not an LLM: "{occasion} {colour} {garment}" with Hindi word lists (laal, gulabi, neela…; shaadi ke liye, tyohar ke liye…) and a gender rule (neela kurta / neeli kurti). Free, deterministic, unit-tested; less varied than an LLM. Generated once train attributes exist.
+- **Interview angle:** *"How did you build a test set without human relevance labels?"* → category relevance from human class labels; attribute relevance from audited VLM labels, reported separately; selection rules avoid queries that are trivially equal to category queries. *"Templates vs LLM for Hinglish?"* → templates are correct by construction and testable; trade-off is variety.
 
 <!-- Template for new decisions:
 ### D-xx · Title — `Status`

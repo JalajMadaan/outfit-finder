@@ -49,3 +49,42 @@ occasion_phrases:
   party: for a party
   casual: for everyday wear
   office: for office wear
+
+# ---- Hinglish captions (template-based, D-28) ----
+# "{occasion} {colour} {garment}", e.g. "shaadi ke liye laal lehenga". Needs colour or occasion known.
+hinglish_garment:
+  saree: saree
+  women_kurta: kurti
+  leggings_and_salwars: leggings
+  palazzos: palazzo
+  lehenga: lehenga
+  dupattas: dupatta
+  blouse: blouse
+  gowns: gown
+  dhoti_pants: dhoti pant
+  petticoats: petticoat
+  mojaris_women: ladies jutti
+  kurta_men: gents kurta
+  nehru_jackets: nehru jacket
+  sherwanis: sherwani
+  mojaris_men: gents jutti
+# Grammatical gender in Hindi: adjectives ending in -a become -i before a feminine noun (neela kurta, neeli kurti).
+feminine_classes: [saree, women_kurta, leggings_and_salwars, dhoti_pants, mojaris_women, nehru_jackets, sherwanis, mojaris_men]
+hinglish_colour:          # colours without an entry are used as-is (maroon, beige, cream... are common in Hinglish)
+  red: laal
+  pink: gulabi
+  blue: neela
+  navy: gehra neela
+  yellow: peela
+  green: hara
+  black: kaala
+  white: safed
+  gold: sunehra
+  orange: naarangi
+  brown: bhoora
+hinglish_occasion:
+  wedding: shaadi ke liye
+  festive: tyohar ke liye
+  party: party ke liye
+  casual: roz pehenne ke liye
+  office: office ke liye

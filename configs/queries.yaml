@@ -4,6 +4,7 @@
 # no colour words (separate query type).
 
 products_csv: data/products.csv
+attributes_csv: data/attributes.csv  # Qwen labels for the 7,500 test images (silver labels, D-25)
 out_jsonl: data/test_queries.jsonl   # our own text + test ids: safe to commit
 
 category:
@@ -22,3 +23,99 @@ category:
   nehru_jackets: [nehru jacket, modi jacket, men's ethnic waistcoat, nehru jacket for men]
   sherwanis: [sherwani, men's sherwani, wedding sherwani, groom sherwani]
   mojaris_men: [men's mojari, jutti for men, men's ethnic footwear, nagra shoes for men]
+
+# ---- Attribute queries (relevance = class AND Qwen test label; ~88-94% accurate, D-25) ----
+# How each class is named inside an attribute query; {x} is the colour/work word.
+noun:
+  saree: "{x} saree"
+  women_kurta: "{x} kurti"
+  leggings_and_salwars: "{x} leggings"
+  palazzos: "{x} palazzo"
+  lehenga: "{x} lehenga"
+  dupattas: "{x} dupatta"
+  blouse: "{x} blouse"
+  gowns: "{x} gown"
+  dhoti_pants: "{x} dhoti pants"
+  petticoats: "{x} petticoat"
+  mojaris_women: "women's {x} jutti"
+  kurta_men: "men's {x} kurta"
+  nehru_jackets: "{x} nehru jacket"
+  sherwanis: "{x} sherwani"
+  mojaris_men: "men's {x} mojari"
+
+min_relevant: 15            # fewer relevant images -> noisy score, skip
+colour:
+  per_class: 3              # most common colours per class
+  skip: [unknown, multicolour]
+work:
+  per_class: 2
+  max_share: 0.8            # skip if the group covers >80% of the class (query = category again)
+  groups:                   # coarse groups (D-25): Qwen value -> query word
+    embroidered: embroidered
+    mirror: embroidered
+    printed: printed
+    block print: printed
+    bandhani: printed
+    zari: zari
+    woven: zari
+    sequin: sequin
+    plain: plain
+occasion:
+  per_class: 2
+  max_share: 0.8            # skip if the occasion covers >80% of the class (query = category again)
+  phrases:                  # {noun} = the class name with {x} removed
+    wedding: "{noun} for wedding"
+    festive: "{noun} for festival"
+    party: "party wear {noun}"
+    casual: "{noun} for daily wear"
+    office: "{noun} for office"
+
+# ---- Hinglish queries (lang = hinglish; drafted by Claude, reviewed by the user) ----
+# Relevance: class, plus colour/occasion/work if given (same rules as above).
+# No occasion filter where the occasion covers >80% of the class (e.g. lehenga ~94% wedding).
+hinglish_min_relevant: 10
+hinglish:
+  # garment type only
+  - {query: "shaadi ke liye lehenga", class: lehenga}
+  - {query: "dulhan ka lehenga", class: lehenga}
+  - {query: "dulhe ki sherwani", class: sherwanis}
+  - {query: "shaadi ke liye sherwani", class: sherwanis}
+  - {query: "gents ka kurta", class: kurta_men}
+  - {query: "mardon ka kurta", class: kurta_men}
+  - {query: "ladies kurti", class: women_kurta}
+  - {query: "aurton ki kurti", class: women_kurta}
+  - {query: "ladies jutti", class: mojaris_women}
+  - {query: "mardana jutti", class: mojaris_men}
+  - {query: "saree ke neeche ka petticoat", class: petticoats}
+  - {query: "saree ka blouse", class: blouse}
+  - {query: "ladies chunni", class: dupattas}
+  - {query: "dhoti wali pant", class: dhoti_pants}
+  - {query: "ladies patiala salwar", class: leggings_and_salwars}
+  - {query: "kurte ke upar wali jacket", class: nehru_jackets}
+  - {query: "lamba gown", class: gowns}
+  - {query: "ladies palazzo pant", class: palazzos}
+  # colour
+  - {query: "laal saree", class: saree, colour: red}
+  - {query: "gulabi lehenga", class: lehenga, colour: pink}
+  - {query: "neeli kurti", class: women_kurta, colour: blue}
+  - {query: "kaali kurti", class: women_kurta, colour: black}
+  - {query: "safed kurta gents", class: kurta_men, colour: white}
+  - {query: "kaala kurta gents", class: kurta_men, colour: black}
+  - {query: "laal dupatta", class: dupattas, colour: red}
+  - {query: "gulabi dupatta", class: dupattas, colour: pink}
+  - {query: "kaali leggings", class: leggings_and_salwars, colour: black}
+  - {query: "safed leggings", class: leggings_and_salwars, colour: white}
+  - {query: "laal blouse", class: blouse, colour: red}
+  - {query: "sunehra blouse", class: blouse, colour: gold}
+  - {query: "neela gown", class: gowns, colour: blue}
+  - {query: "safed dhoti", class: dhoti_pants, colour: white}
+  - {query: "shaadi ke liye laal lehenga", class: lehenga, colour: red}
+  # occasion
+  - {query: "shaadi ke liye saree", class: saree, occasion: wedding}
+  - {query: "tyohar ke liye saree", class: saree, occasion: festive}
+  - {query: "tyohar ke liye kurti", class: women_kurta, occasion: festive}
+  - {query: "shaadi ke liye gown", class: gowns, occasion: wedding}
+  - {query: "party wala gown", class: gowns, occasion: party}
+  - {query: "tyohar ke liye nehru jacket", class: nehru_jackets, occasion: festive}
+  - {query: "rozana pehenne ka dupatta", class: dupattas, occasion: casual}
+  - {query: "shaadi ke liye laal saree", class: saree, colour: red, occasion: wedding}
