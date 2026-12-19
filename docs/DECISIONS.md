@@ -210,6 +210,14 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 - **Engineering:** job pushed from the laptop with `kaggle kernels push --accelerator NvidiaTeslaT4 -t 3600` (hard 1 h cap); code cloned to `/kaggle/temp` so only results are saved; parser unit-tested on messy answers (extra words, wrong case, invented values, cut-off JSON).
 - **Interview angle:** *"Why trust VLM labels?"* → constrained outputs, unknown allowed, measured agreement between two models, spot-check by eye; report the error rate rather than assume it's zero. *"Why not label with CLIP?"* → circular: you'd be grading CLIP with CLIP's own guesses.
 
+### D-24 · Blind human audit of Qwen labels on 50 test images — `Accepted`
+- **Context:** Qwen labels are silver labels; colour/occasion test queries will depend on them, so their accuracy must be measured, not assumed.
+- **Decision:** `tools/audit_app.py` (local Streamlit) shows 50 class-balanced test images (fixed seed), one at a time; the human picks colour/fabric/work/occasion from the same lists, **without seeing Qwen's answers**. Saved after every image to `data/audit_labels.csv` (git-ignored, resumable). A comparison script then reports per-attribute accuracy and error examples.
+- **Alternatives:** Show Qwen's answer and ask "correct? y/n" (faster, but anchoring bias inflates accuracy); audit with a stronger model only (still not human ground truth).
+- **Why test images?** We audit the *labels* that will define test relevance, so the sample must come from test. This measures annotation quality; it does not tune any model.
+- **Tooling:** Streamlit added (`streamlit==1.68.0`, needed for the Week 3 UIs anyway); app verified headless with `streamlit.testing.v1.AppTest`. Images stay on the laptop.
+- **Interview angle:** *"How accurate are your VLM labels?"* → blind human audit on a stratified sample; per-attribute accuracy; avoided anchoring by hiding model answers.
+
 <!-- Template for new decisions:
 ### D-xx · Title — `Status`
 - **Context:**
@@ -232,6 +240,7 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 | Git + GitHub | Version control, code transfer to Kaggle | Industry standard; Kaggle clones from it | Mac + Kaggle | In use: github.com/JalajMadaan/outfit-finder (public) |
 | pytest 9.2.0 | Runs unit tests in `tests/` | Prove data/metric code works on known examples | Mac + Kaggle | Installed |
 | nbstripout 0.9.2 | Git filter that strips notebook outputs | Keep embedded dataset images out of git (D-15) | Mac | Installed |
+| Streamlit 1.68.0 | Python → local web page | Label-audit tool now; project UIs in Week 3+ (D-08, D-24) | Mac (later Streamlit Cloud) | Installed |
 | Kaggle CLI 2.2.5 | Talk to Kaggle from the terminal | Check runs, fetch outputs, push notebooks without the web UI (D-21) | Mac | Installed; token in `.env` |
 | Kaggle Notebooks | Free GPU (T4/P100) | Training + bulk embedding (D-03) | Cloud | In use (user `jalajkumar007`, phone verified) |
 | Hugging Face Hub | Stores model weights | Not in git (D-09) | Cloud | Pending account |
