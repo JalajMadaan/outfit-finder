@@ -141,6 +141,7 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 - **Decision:** `nbstripout --install` registers a git filter (`.gitattributes`): git stores notebooks without outputs; the local file keeps them.
 - **Alternatives:** Manually "Clear All Outputs" before each commit (easy to forget); don't commit notebooks.
 - **Why:** Automatic → can't forget. Also keeps diffs small and readable. Verified: stored notebook 3.8 MB → 6.7 KB, 0 images.
+- **Update (2026-12-19):** also strip `metadata.kernelspec` and `metadata.language_info.version` (`git config filter.nbstripout.extrakeys ...`): VS Code rewrites the kernel name when a kernel is picked, which showed up as a fake change. This setting lives in `.git/config` (local); on a new clone re-run `nbstripout --install` and the `extrakeys` command.
 - **Also:** `data/sample/` is git-ignored entirely (titles are dataset content; the sample is rebuilt deterministically by `src/make_sample.py`, seed 42).
 - **Interview angle:** *"How did you keep licensed data out of a public repo?"* → `.gitignore` for files, nbstripout for notebook outputs, data path outside the repo, dry-run `git add` before the first commit.
 
