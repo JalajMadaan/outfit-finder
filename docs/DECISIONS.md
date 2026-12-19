@@ -17,6 +17,7 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 
 | Date | Week | What we did | Why / notes |
 |------|------|-------------|-------------|
+| 2026-12-19 | 2 | **Attribute audit done** (Claude, blind, 50 stratified test images): colour 88%, work 88% (coarse groups), occasion 94% lenient; fabric dropped. Audit app kept in `tools/` for a later human colour check if wanted | D-25 |
 | 2026-12-19 | 2 | **Test labelling done** (`outfit-finder-attributes-test` v1, commit `4a838f3`): 7,500 rows / 7,500 unique ids, 6,804 s = 0.91 s/img (+133 s load) ≈ **2 GPU h**. Unknown: colour 0%, work 3%, occasion 0%, fabric 79%; 17 rows all-unknown (parse failures). Colour spread looks healthy (black 787 … multicolour 595). Occasion follows class strongly (lehenga 94% wedding, sherwani 98% wedding, salwars/palazzos 97% casual) — plausible, but occasion is largely predictable from class. Rare values barely used: bandhani 4, mirror 11 → don't build queries on them. Fabric: leather for mojaris ✔, "georgette" for palazzos/salwars doubtful. Saved locally as `data/attributes.csv` (git-ignored); master copy = Kaggle run output (attach via `kernel_sources`) | Next: human audit (~50 images), captions (step 6), decide on labelling train (~29k × 0.91 s ≈ 7.3 GPU h) |
 | 2026-12-19 | 2 | **Round 2 results** (7B, 100 val): prompt v2 @224 px 0.89 s/img — work unknown 39%→2%, occasion unknown 15%→0%, "festive" 13, "multicolour" 7; fabric unknown 37%→72% (honest: fabric not visible at 224 px). Original resolution: 1.04 s/img, 87–90% agreement with 224 px, no clear gain → **use 224 px**. Still missed: bandhani, 2 of 4 multi-colour packs. **Started test labelling**: `kaggle/attributes_test` (all 7,500 test, ~2 h, 4 h cap); script now appends after every batch, resumes, prints progress/ETA | D-23 accepted. Fabric too sparse for test queries; captions use fabric only when known |
 | 2026-12-19 | 2 | Chose **Qwen2.5-VL-7B** (stay with plan; Qwen3-VL / APIs / Groq discussed, not adopted). Prompt v2 + synonyms + original-resolution option (D-23), 10 tests pass. Re-parsing trial 1 with synonyms: occasion unknown 31%→2% (3B), 15%→1% (7B). Round 2 pushed (version 2 of the trial notebook) | D-22 accepted, D-23 proposed |
@@ -210,7 +211,24 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 - **Engineering:** job pushed from the laptop with `kaggle kernels push --accelerator NvidiaTeslaT4 -t 3600` (hard 1 h cap); code cloned to `/kaggle/temp` so only results are saved; parser unit-tested on messy answers (extra words, wrong case, invented values, cut-off JSON).
 - **Interview angle:** *"Why trust VLM labels?"* → constrained outputs, unknown allowed, measured agreement between two models, spot-check by eye; report the error rate rather than assume it's zero. *"Why not label with CLIP?"* → circular: you'd be grading CLIP with CLIP's own guesses.
 
-### D-24 · Blind human audit of Qwen labels on 50 test images — `Accepted`
+### D-25 · Drop Qwen fabric; coarse work groups for queries; audit done by Claude (blind) — `Accepted`
+- **Context:** The user can't judge fabric/craft/occasion reliably (needs textile knowledge), and fabric isn't visible at 224 px (Qwen: 79% unknown).
+- **Decisions:**
+  1. **Fabric:** ignore Qwen's fabric labels. Fabric comes only from seller titles when they mention it.
+  2. **Audit judge:** Claude labelled the same 50 test images **blind** (labels written before Qwen's answers were loaded), with a primary answer + acceptable alternatives for ambiguous images. Saved in `data/audit_labels_claude.csv`, comparison in `data/audit_result.csv`.
+  3. **Work for queries:** use coarse groups — plain / printed (incl. block print, bandhani) / embroidered (incl. mirror) / zari-woven / sequin.
+- **Results (Qwen vs Claude, n=50, ±≈9% at 95%):**
+  | attribute | strict | lenient |
+  |---|---|---|
+  | colour | 62% | **88%** |
+  | work (fine) | 58% | 80% |
+  | work (coarse groups) | 68% | **88%** |
+  | occasion | 82% | **94%** |
+- **Error patterns:** colour — multi-item packs still get one colour (#8, #41), near-shades (mustard/gold/yellow); one label-noise image (a yellow top with jeans in `dhoti_pants`: Qwen labelled the jeans blue). Work — block print vs printed (3), embroidered vs printed (2), bandhani missed. Occasion — few errors, mostly casual vs festive.
+- **Caveats:** Claude is a stronger model, not human ground truth; one judge; n=50 → wide intervals. Big strict-vs-lenient gaps show the categories themselves are ambiguous.
+- **Interview angle:** *"How good were the VLM labels?"* → ~88% colour, ~88% coarse work, ~94% occasion against a stronger blind judge on 50 stratified test images; fabric dropped because a 224 px photo can't show it; reported strict and lenient scores because the labels are subjective.
+
+### D-24 · Blind human audit of Qwen labels on 50 test images — `Superseded by D-25` (user can't judge fabric/craft; Claude did the blind audit)
 - **Context:** Qwen labels are silver labels; colour/occasion test queries will depend on them, so their accuracy must be measured, not assumed.
 - **Decision:** `tools/audit_app.py` (local Streamlit) shows 50 class-balanced test images (fixed seed), one at a time; the human picks colour/fabric/work/occasion from the same lists, **without seeing Qwen's answers**. Saved after every image to `data/audit_labels.csv` (git-ignored, resumable). A comparison script then reports per-attribute accuracy and error examples.
 - **Alternatives:** Show Qwen's answer and ask "correct? y/n" (faster, but anchoring bias inflates accuracy); audit with a stronger model only (still not human ground truth).
