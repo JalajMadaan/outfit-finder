@@ -65,7 +65,7 @@ Classes: saree, women kurta, leggings & salwar, palazzo, lehenga, dupatta, blous
 
 - `products.csv`: `id, path, split, class, title, brand`
 - `captions.csv`: `id, caption, source` (source = `title` | `template` | `vlm` | `hinglish`). Several rows per product allowed.
-- `attributes.csv`: `id, colour, fabric, work, occasion` (from Qwen2.5-VL-7B; `unknown` allowed)
+- `attributes.csv` (test) / `attributes_train.csv`: `id, class, colour, fabric, work, occasion, raw` (from Qwen2.5-VL-7B; `unknown` allowed). Fabric is NOT used (D-25). Audited: colour ~88%, coarse work ~88%, occasion ~94%
 - `test_queries.jsonl`: one per line: `{"qid": 17, "query": "maroon saree", "type": "category|colour|craft_occasion", "relevant": ["img_0412", ...]}`
 - `demo_queries.json`: the 10 demo queries with expected pass/fail for model A
 
@@ -146,14 +146,16 @@ Both load the text encoder + FAISS index + thumbnails once with `@st.cache_resou
 Update the checkboxes as we go so Claude Code knows where we are.
 
 - [x] **Week 1** — Understand CLIP; accounts; repo; zero-shot notebook; request IndoFashion access (repo: https://github.com/JalajMadaan/outfit-finder)
-- [ ] **Week 2** — Dataset: download subset, resize, dedupe, captions, attributes, Hinglish queries, 60 category queries
+- [x] **Week 2** — Dataset: download subset, resize, dedupe, captions, attributes, Hinglish queries, 60 category queries (done 2026-12-19; also 93 attribute + 41 Hinglish test queries → 194 total)
 - [ ] **Week 3** — `embed.py`, FAISS, `metrics.py`, 90 more test queries, row A, pick demo queries, **UI 1 deployed**
 - [ ] **Week 4** — Mini-CLIP (`model.py`, `loss.py`, `train.py --mode minclip`), row B, batch-size experiment
 - [ ] **Week 5** — Fine-tune (row C), data-size experiment (25/50/100%), forgetting check, upload to HF Hub
 - [ ] **Week 6** — Re-pool labels, confusion matrices, photo search, **UI 2 deployed**, FAISS Flat vs HNSW
 - [ ] **Week 7** — "Photo + change" baseline + small auto-built test, README, interview prep
 
-Current week: **2**
+Current week: **3**
+
+**Where the data lives (Kaggle, private):** `jalajkumar007/outfit-finder-prepared` (224 px images, products.csv, leaks.csv, model A embeddings) and `jalajkumar007/outfit-finder-labels` (attributes_test.csv, attributes_train.csv, captions.csv, test_queries.jsonl). Locally: `data/` (git-ignored except test_queries.jsonl). Kaggle CLI token in `.env`.
 
 ## 10. Things to flag to me
 

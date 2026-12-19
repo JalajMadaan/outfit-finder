@@ -3,7 +3,19 @@
 Text-and-photo search for Indian ethnic wear (sarees, lehengas, kurtas, sherwanis…) built on CLIP.
 Type "sangeet ke liye pastel lehenga" or upload an outfit photo → top 5 matching products.
 
-**Status:** Week 1 of 7 — setup + zero-shot baseline. Decisions and progress: [docs/DECISIONS.md](docs/DECISIONS.md).
+**Status:** Week 2 of 7 done — dataset pipeline. Decisions and progress: [docs/DECISIONS.md](docs/DECISIONS.md).
+
+## Data pipeline (Week 2)
+
+| Step | Script | Result |
+|------|--------|--------|
+| Balanced products table | `src/prepare_data.py` | 45,000 rows: 2,000 train / 500 val / 500 test per class |
+| Title cleaning | `clean_title()` | brands, sizes, codes, "N/A" removed |
+| Resize to 224 px | `src/resize_images.py` | on Kaggle |
+| Train/test dedupe | `src/dedupe.py` | threshold 0.98 (calibrated by viewing pairs) → 1,017 leaks removed |
+| VLM attributes | `src/attributes.py` (Qwen2.5-VL-7B) | colour / work / occasion for 36,483 images; audited ~88–94% |
+| Captions | `src/captions.py` | 162k captions: template, label-checked title, attribute, Hinglish |
+| Test queries | `src/make_queries.py` | 194 queries: category, colour, work/occasion, Hinglish |
 
 ## Models compared
 
@@ -15,7 +27,7 @@ Type "sangeet ke liye pastel lehenga" or upload an outfit photo → top 5 matchi
 
 ## First results (smoke test, 50 val images)
 
-Zero-shot category accuracy of model A: top-1 44%, top-3 80%, top-5 84% (chance: 7%).
+Zero-shot category accuracy of model A (`ViT-B-32-quickgelu`): top-1 46%, top-3 78%, top-5 82% (chance: 7%).
 Full evaluation on the 7,500-image test set comes in Week 3.
 
 ## Setup
