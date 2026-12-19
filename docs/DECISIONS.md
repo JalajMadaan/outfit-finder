@@ -17,6 +17,7 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 
 | Date | Week | What we did | Why / notes |
 |------|------|-------------|-------------|
+| 2026-12-19 | 2 | Step 7 (part 1): 60 category test queries → `data/test_queries.jsonl` (500 relevant each). Flagged: Recall@5 capped at 1% with 500 relevant → metric choice in Week 3 | D-27. Next: Hinglish (method to decide) |
 | 2026-12-19 | 2 | Step 6 (part 1): `src/captions.py`, `configs/captions.yaml`, `tests/test_captions.py` (16 tests pass). 104,259 captions for 36,483 train+val products; 2,137 contradicting titles dropped; no test or leaked ids in the file. Real `leaks.csv` (1,017) now in `data/` | D-26. Attribute captions added after train labelling finishes |
 | 2026-12-19 | 2 | **Decided to label train with Qwen** (option A). Train titles have a colour word only 46% of the time, decoration 36%, occasion 8% → attribute captions add the words shoppers search with. Added `--exclude` (skip the 1,017 leaks). Started `kaggle/attributes_train`: 28,983 images, est. ~7.5 h, 10 h cap, commit `91afbdd` | Enables a Week 5 ablation: captions with vs without Qwen attributes |
 | 2026-12-19 | 2 | **Attribute audit done** (Claude, blind, 50 stratified test images): colour 88%, work 88% (coarse groups), occasion 94% lenient; fabric dropped. Audit app kept in `tools/` for a later human colour check if wanted | D-25 |
@@ -250,6 +251,12 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 - **Alternatives:** keep all titles (teaches wrong garment words); drop products with conflicting titles entirely (loses images — they still get correct template captions).
 - **Why trust the class label over the title:** class labels were curated by the dataset authors; titles are seller marketing text.
 - **Interview angle:** *"How did you make sure captions didn't contradict labels?"* → keyword-based conflict check with the class as source of truth; dropped 6% of titles; unit-tested on real examples. *"Why several captions per image?"* → more varied correct text per image; one sampled per epoch acts like text augmentation.
+
+### D-27 · 60 category test queries, relevance from human class labels — `Accepted`
+- **Decision:** `configs/queries.yaml` (4 phrasings × 15 classes, our own text) → `src/make_queries.py` → `data/test_queries.jsonl` (committed: our text + test ids only). Each line: `qid, query, type, lang, class, relevant`. Relevant = all 500 test images of the class.
+- **Rules:** each query means exactly one class (gendered where needed: "kurta"/"jutti" alone are ambiguous); no colour words. "bridal lehenga" / "wedding sherwani" allowed because every lehenga/sherwani is still relevant.
+- **Open issue for Week 3 (metrics):** with 500 relevant items, textbook Recall@5 = |relevant ∩ top5| / |relevant| is capped at 1% → report Precision@5 / hit-rate@5 for category queries; Recall@K is meaningful for queries with few relevant items.
+- **Interview angle:** *"Why several phrasings per class?"* → tests understanding of the garment, not one keyword. *"Why can Recall@K mislead?"* → when relevant sets are large, it's capped by K/|relevant|.
 
 <!-- Template for new decisions:
 ### D-xx · Title — `Status`

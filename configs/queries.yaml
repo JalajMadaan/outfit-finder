@@ -1,0 +1,24 @@
+# Test queries (Week 2 step 7, Week 3). See D-27.
+# Category queries: relevant = every test image of that class (human labels, no Qwen).
+# Rules: each query means exactly one class (gendered where needed: "kurta" alone could be men or women);
+# no colour words (separate query type).
+
+products_csv: data/products.csv
+out_jsonl: data/test_queries.jsonl   # our own text + test ids: safe to commit
+
+category:
+  saree: [saree, sari, women's saree, traditional indian saree]
+  women_kurta: [women's kurta, kurti, ladies kurta, kurti for women]
+  leggings_and_salwars: [leggings, salwar, patiala salwar, churidar leggings]
+  palazzos: [palazzo pants, palazzo, wide leg palazzo, women's palazzo trousers]
+  lehenga: [lehenga, lehenga choli, ghagra choli, bridal lehenga]
+  dupattas: [dupatta, chunni, women's dupatta, dupatta stole]
+  blouse: [saree blouse, blouse, readymade blouse, designer blouse for saree]
+  gowns: [gown, ethnic gown, anarkali gown, long gown for women]
+  dhoti_pants: [dhoti pants, dhoti, women's dhoti pants, harem dhoti pants]
+  petticoats: [petticoat, saree petticoat, underskirt for saree, saree inskirt]
+  mojaris_women: [women's mojari, jutti for women, ladies juttis, punjabi jutti for women]
+  kurta_men: [men's kurta, kurta for men, gents kurta, men's ethnic kurta]
+  nehru_jackets: [nehru jacket, modi jacket, men's ethnic waistcoat, nehru jacket for men]
+  sherwanis: [sherwani, men's sherwani, wedding sherwani, groom sherwani]
+  mojaris_men: [men's mojari, jutti for men, men's ethnic footwear, nagra shoes for men]
