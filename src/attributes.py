@@ -105,6 +105,7 @@ def main() -> None:
     parser.add_argument("--dataset-root", help="original IndoFashion folder: use full-resolution images instead")
     parser.add_argument("--split", default="val")
     parser.add_argument("--limit", type=int)
+    parser.add_argument("--exclude", help="csv whose first column lists ids to skip (e.g. leaks.csv: never used in training)")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
 
@@ -118,6 +119,10 @@ def main() -> None:
     choices, synonyms = cfg["choices"], cfg.get("synonyms", {})
 
     rows = pick_rows(pd.read_csv(args.products), args.split, args.limit, cfg["seed"])
+    if args.exclude:  # e.g. the 1,017 leaked train ids: they are dropped from training, so don't spend GPU on them
+        skip = set(pd.read_csv(args.exclude).iloc[:, 0])
+        print(f"excluding {rows['id'].isin(skip).sum()} ids from {args.exclude}")
+        rows = rows[~rows["id"].isin(skip)]
     out = Path(args.out)
     # Resume: skip ids already in the output file, so a stopped run doesn't redo hours of work.
     done = set(pd.read_csv(out)["id"]) if out.exists() else set()
