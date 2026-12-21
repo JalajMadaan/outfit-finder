@@ -17,6 +17,7 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 
 | Date | Week | What we did | Why / notes |
 |------|------|-------------|-------------|
+| 2026-12-22 | 3 | `src/embed.py`: model A FAISS index (7,500 × 512) from existing vectors; faiss-cpu 1.16.1; fixed macOS torch+faiss OpenMP crash (`tools/fix_macos_openmp.sh`); `tests/test_embed.py` (21 tests pass); first real searches work (~0.3 ms) | D-29 |
 | 2026-12-19 | 2 | Created private Kaggle dataset **`jalajkumar007/outfit-finder-labels`** (attributes_test.csv, attributes_train.csv, captions.csv, test_queries.jsonl; ~16 MB) via `kaggle datasets create` — a separate small dataset instead of re-uploading the 1 GB images dataset. Hinglish queries kept as drafted (user OK). **Week 2 complete**: CLAUDE.md ticked (current week 3), README updated. Week 2 GPU ≈ 12 h | Week 3 notebooks attach both datasets |
 | 2026-12-19 | 2 | **Train labelling done** (`outfit-finder-attributes-train` v1, commit `91afbdd`): 28,983 rows / unique ids, 1,017 leaks excluded, 28,211 s = **0.97 s/img** (+141 s load) ≈ **7.9 GPU h** (est. 7.5). Unknown: colour 0%, work 3%, occasion 0%, fabric 78%; 82 all-unknown rows. Train/test label distributions match (black 10/10%, embroidered 39/39%, wedding 21/21%). Saved as `data/attributes_train.csv`. **Captions rebuilt: 162,021** (train: template 57,966, title 24,866, vlm 28,901, hinglish 28,861; val: template + title). Most train products have 4–5 captions; no test or leaked ids. Minor harmless grammar quirks ("a … leggings and salwar") | Week 2 GPU total ≈ 12 h. Next: upload labels + captions to Kaggle, finish Week 2 |
 | 2026-12-19 | 2 | Step 7 (part 2): attribute queries (45 colour + 48 work/occasion) and 41 Hinglish queries → **194 test queries**. Hinglish caption templates + gender rule in `captions.py` (18 tests pass); captions get Hinglish rows once train labels exist | D-28. Waiting on: user review of Hinglish queries; train labelling run |
@@ -268,6 +269,13 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 - **Hinglish captions (training):** templates, not an LLM: "{occasion} {colour} {garment}" with Hindi word lists (laal, gulabi, neela…; shaadi ke liye, tyohar ke liye…) and a gender rule (neela kurta / neeli kurti). Free, deterministic, unit-tested; less varied than an LLM. Generated once train attributes exist.
 - **Interview angle:** *"How did you build a test set without human relevance labels?"* → category relevance from human class labels; attribute relevance from audited VLM labels, reported separately; selection rules avoid queries that are trivially equal to category queries. *"Templates vs LLM for Hinglish?"* → templates are correct by construction and testable; trade-off is variety.
 
+### D-29 · FAISS IndexFlatIP per model; reuse model A vectors; macOS OpenMP fix — `Accepted`
+- **Decision:** `src/embed.py` + `configs/embed.yaml`: images → L2-normalised vectors → `faiss.IndexFlatIP` → `indexes/model_{name}.index` + `model_{name}_ids.json` (row i ↔ product id; git-ignored). Model A's index built from the vectors already computed in the QuickGELU dedupe run (no GPU). Shared helpers (`ImageFiles`, `pick_device`, `load_clip`, `embed_images`) moved from `dedupe.py` into `embed.py`.
+- **Why Flat (exact):** 7,500 × 512 is tiny; a search takes ~0.2–0.7 ms. Exact search is the ground truth to compare approximate indexes (HNSW) against in Week 6.
+- **macOS crash:** torch and faiss-cpu pip wheels each bundle `libomp.dylib`; loading both → `OMP: Error #15` abort. `KMP_DUPLICATE_LIB_OK=TRUE` → segfault; faiss-cpu 1.9/1.11/1.13 all crash. **Fix:** `tools/fix_macos_openmp.sh` symlinks faiss's libomp to torch's (one runtime). Verified: faiss top-10 identical to numpy brute force on 200 random queries (max score diff 2e-7). Linux (Kaggle, Streamlit Cloud) unaffected. Re-run the script after reinstalling faiss or torch.
+- **Checks:** `tests/test_embed.py` (self-match, scores = cosine, rejects unnormalised vectors); 21 tests pass. Smoke search: "lehenga", "men's kurta", "dulhe ki sherwani" → 5/5 correct class; "petticoat" 2/5.
+- **Interview angle:** *"Why normalise before IndexFlatIP?"* → inner product of unit vectors = cosine. *"Flat vs ANN?"* → exact and simple at 7.5k; ANN (HNSW/IVF) trades a little recall for big speed at millions. *"Hardest bug?"* → duplicate OpenMP runtimes between two native libraries; diagnosed by isolating imports, fixed by sharing one runtime, verified against brute force.
+
 <!-- Template for new decisions:
 ### D-xx · Title — `Status`
 - **Context:**
@@ -290,6 +298,7 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 | Git + GitHub | Version control, code transfer to Kaggle | Industry standard; Kaggle clones from it | Mac + Kaggle | In use: github.com/JalajMadaan/outfit-finder (public) |
 | pytest 9.2.0 | Runs unit tests in `tests/` | Prove data/metric code works on known examples | Mac + Kaggle | Installed |
 | nbstripout 0.9.2 | Git filter that strips notebook outputs | Keep embedded dataset images out of git (D-15) | Mac | Installed |
+| faiss-cpu 1.16.1 | Vector search index (IndexFlatIP) | Fast nearest-neighbour search over product vectors (D-07, D-29) | Mac + Streamlit Cloud | Installed; macOS needs `tools/fix_macos_openmp.sh` |
 | Streamlit 1.68.0 | Python → local web page | Label-audit tool now; project UIs in Week 3+ (D-08, D-24) | Mac (later Streamlit Cloud) | Installed |
 | Kaggle CLI 2.2.5 | Talk to Kaggle from the terminal | Check runs, fetch outputs, push notebooks without the web UI (D-21) | Mac | Installed; token in `.env` |
 | Kaggle Notebooks | Free GPU (T4/P100) | Training + bulk embedding (D-03) | Cloud | In use (user `jalajkumar007`, phone verified) |
@@ -332,6 +341,14 @@ In VS Code: Cmd+Shift+P → "Python: Select Interpreter" → `.venv`.
 
 ### Build captions
 `python src/captions.py --config configs/captions.yaml` → `data/captions.csv`. Needs `data/products.csv`, `data/leaks.csv`, and (optional) `data/attributes_train.csv`. Check: summary table per split/source, "titles dropped" count, no `test_` ids.
+
+### Build a model's search index
+```bash
+bash tools/fix_macos_openmp.sh        # macOS only, once after installing faiss/torch
+python src/embed.py --config configs/embed.yaml --model a \
+    --vectors data/embeddings/model_a_test.npy --ids data/embeddings/model_a_test_ids.json
+```
+Check: prints `index: 7500 vectors x 512 dims`. Vectors come from `outfit-finder-prepared/outputs/embeddings/`.
 
 ### Use the Kaggle CLI (laptop)
 ```bash

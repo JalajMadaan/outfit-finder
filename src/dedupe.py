@@ -21,48 +21,10 @@ import json
 from pathlib import Path
 
 import numpy as np
-import open_clip
 import pandas as pd
-import torch
 import yaml
-from PIL import Image
-from torch.utils.data import DataLoader, Dataset
 
-
-class ImageFiles(Dataset):
-    """Loads and preprocesses images by path, so DataLoader can do it in parallel workers."""
-
-    def __init__(self, paths: list[Path], preprocess):
-        self.paths = paths
-        self.preprocess = preprocess
-
-    def __len__(self) -> int:
-        return len(self.paths)
-
-    def __getitem__(self, i: int) -> torch.Tensor:
-        return self.preprocess(Image.open(self.paths[i]).convert("RGB"))
-
-
-def pick_device() -> str:
-    """Use the GPU if there is one (CUDA on Kaggle, MPS on Apple Silicon), else CPU."""
-    if torch.cuda.is_available():
-        return "cuda"
-    if torch.backends.mps.is_available():
-        return "mps"
-    return "cpu"
-
-
-@torch.no_grad()
-def embed_images(model, preprocess, paths: list[Path], batch_size: int, num_workers: int, device: str) -> np.ndarray:
-    """Return an (N, 512) array of L2-normalised image vectors."""
-    loader = DataLoader(ImageFiles(paths, preprocess), batch_size=batch_size, num_workers=num_workers)
-    chunks = []
-    for i, batch in enumerate(loader):
-        vecs = model.encode_image(batch.to(device)).float()
-        chunks.append((vecs / vecs.norm(dim=-1, keepdim=True)).cpu().numpy())
-        if (i + 1) % 20 == 0:
-            print(f"  {(i + 1) * batch_size}/{len(paths)}")
-    return np.concatenate(chunks)
+from embed import embed_images, load_clip, pick_device  # shared helpers (one copy, used by both scripts)
 
 
 def best_matches(train_vecs: np.ndarray, test_vecs: np.ndarray, chunk: int = 4096) -> tuple[np.ndarray, np.ndarray]:
@@ -95,8 +57,7 @@ def main() -> None:
 
     device = pick_device()
     print("device:", device)
-    model, _, preprocess = open_clip.create_model_and_transforms(cfg["clip"]["model"], pretrained=cfg["clip"]["pretrained"])
-    model = model.to(device).eval()
+    model, preprocess, _ = load_clip(cfg["clip"]["model"], cfg["clip"]["pretrained"], device=device)
 
     vecs, ids = {}, {}
     for split in ["train", "test"]:

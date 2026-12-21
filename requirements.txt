@@ -8,7 +8,8 @@ pandas==3.1.2             # tables (our csv files)
 pyyaml==6.0.5             # read config files
 matplotlib==3.11.2        # plots in the notebook
 ipykernel==7.4.0          # lets VS Code run notebooks with our .venv
-streamlit==1.68.0         # UIs (Week 3+) and the local label-audit tool (tools/audit_app.py)
+faiss-cpu==1.16.1         # vector search index (macOS: run tools/fix_macos_openmp.sh after install, D-29)
+streamlit==1.68.0        # UIs (Week 3+) and the local label-audit tool (tools/audit_app.py)
 pytest==9.2.0            # runs the tests in tests/
 kaggle==2.2.5             # Kaggle CLI: check runs, download outputs, push notebooks (laptop only)
 six==1.17.0               # needed by kaggle 2.2.5 but not declared by it (packaging bug)

@@ -1,0 +1,11 @@
+# Images -> vectors -> FAISS index, one per model (Week 3). See D-29.
+data_config: configs/data.yaml   # CLIP model name, products.csv, resized image folder
+split: test                      # the search catalogue = the 7,500 test images
+out_dir: indexes                 # model_{name}.index + model_{name}_ids.json (git-ignored)
+batch_size: 256
+num_workers: 2
+
+models:
+  a:
+    checkpoint: null             # OpenAI weights as-is (zero-shot)
+  # c: {checkpoint: <path to fine-tuned weights>}   # added in Week 5
