@@ -108,6 +108,7 @@ festive_outfit_finder/
 | 8 | `search_service.py` | The one front door to search: text or photo in, top 5 products out |
 | 9 | `metrics.py` | Scores one search: Precision@5, MRR, NDCG@10 (and Recall@5 where it fits) |
 | 10 | `evaluate.py` | Scores a model on all 194 searches → `results/` |
+| 11 | `make_demo_queries.py` | Saves the 10 demo searches with model A's pass/fail |
 | *next* | `apps/ui1_raw_clip.py`, `train.py` | UI 1, training |
 
 ---

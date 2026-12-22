@@ -17,6 +17,7 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 
 | Date | Week | What we did | Why / notes |
 |------|------|-------------|-------------|
+| 2026-12-22 | 3 | **10 demo queries approved** (`configs/demo.yaml` → `src/make_demo_queries.py` → `data/demo_queries.json`). Pass (A): lehenga, men's kurta, dulhe ki sherwani, blue saree, printed palazzo. Fail (A): salwar, safed kurta gents, gulabi lehenga, men's mojari for wedding, shaadi ke liye laal saree. 6 women / 4 men, 5 English / 5 Hinglish, easy → hard. Script asserts 5/5 | D-33 |
 | 2026-12-22 | 3 | **Row A done.** `src/evaluate.py` + `configs/evaluate.yaml`: 194 queries in ~3.5 s on CPU → `results/results.csv` + `results/per_query_a.csv` (scores, demo pass, top-5 ids). Model A: P@5 0.480, MRR@10 0.605, NDCG@10 0.473, demo pass 84/194. By type P@5: category 0.600, colour 0.508, craft/occasion 0.280, Hinglish 0.341. **ranx 0.6 cross-check identical** (throwaway venv, not in requirements). Zero at P@5: salwar, patiala salwar, palazzo, chunni, ethnic gown, saree petticoat, punjabi jutti for women; but "palazzo pants" 5/5 | D-32. Not suspiciously high (no leakage signal) |
 | 2026-12-22 | 3 | `src/metrics.py` (Claude wrote it at the user's request): `hits_at_k`, `precision_at_k`, `recall_at_k`, `reciprocal_rank`, `ndcg_at_k` for one query (binary relevance). `tests/test_metrics.py`: hand-worked toy values, the NDCG `min(k, len(relevant))` ideal-list detail, and the capped-recall example (6 tests; 30 total pass) | ranx cross-check next, in evaluate step |
 | 2026-12-22 | 3 | **Metric plan changed:** checked relevant counts per query (category 500; colour 21–169, median 57; craft/occasion 20–385, median 157) → Recall@5 capped at 1–25%, F1@5 ≈ 2·recall, both uninformative. Headline = Precision@5, MRR, NDCG@10 (+ Hinglish Precision@5). Recall@5 kept for one-answer tasks (epoch selection, Flickr8k); macro-F1 for 15-class classification. CLAUDE.md §5 + README updated | D-31 (user agreed) |
@@ -303,6 +304,12 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 - **Why:** one script, the same for every model; a model is just a name in the config. Per-query rows make mistakes visible instead of hiding them in an average.
 - **Interview angle:** *"How do you know your metric code is right?"* → hand-worked toy tests, then identical numbers to a standard library (ranx) on the real run. *"What did the baseline teach you?"* → CLIP knows common garment words but not Indian ones (salwar, chunni), is sensitive to wording (palazzo 0/5 vs palazzo pants 5/5), and is weakest on craft/occasion and Hinglish, which is what fine-tuning should fix.
 
+### D-33 · Demo queries: paired, learnable fails, chosen from labels — `Accepted`
+- **Decision:** 10 queries from the test set, easy → hard, 5 that model A passes and 5 it fails (pass rule computed from labels). Mix of women/men, English/Hinglish, garment/colour/craft/occasion. Fails are **paired** with passes so the cause is visible ("lehenga" passes, "gulabi lehenga" fails → the Hinglish colour word is the problem).
+- **Fails must be learnable:** each fail's words appear in the training captions (salwar 6,574; safed + kurta 246; gulabi 2,410; mojari + wedding 681; shaadi + laal + saree 101). Dropped "mardana jutti" (0 training captions with "mardana", so fine-tuning cannot fix it) and "chunni" (59).
+- **Expected limits (predictions to check in Week 5):** CLIP's English BPE tokenizer splits Hindi words into meaningless pieces ("laal" → la + al); ViT-B/32 sees 7 × 7 patches at 224 px, so fine details are hard; occasion is partly invisible and labelled by Qwen (~94% lenient); CLIP is weak at combining conditions (colour + occasion); gentle fine-tuning (lr 1e-5, 5 epochs) to limit forgetting.
+- **Interview angle:** *"How did you choose demo queries without cherry-picking?"* → from the per-query results by a fixed pass rule, balanced by type/language/wear, and fails chosen to be fixable from the training data; predictions written down before training.
+
 <!-- Template for new decisions:
 ### D-xx · Title — `Status`
 - **Context:**
@@ -389,6 +396,12 @@ Check: prints rank, score, class, id and title. In code: `from search_service im
 python src/evaluate.py --config configs/evaluate.yaml     # models listed in the config
 ```
 Check: prints the summary table; writes `results/results.csv` and `results/per_query_<model>.csv`.
+
+### Rebuild the demo queries
+```bash
+python src/make_demo_queries.py --config configs/demo.yaml   # edit the list in configs/demo.yaml
+```
+Check: prints PASS/fail per query and `5 pass, 5 fail`.
 
 ### Use the Kaggle CLI (laptop)
 ```bash

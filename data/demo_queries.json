@@ -1,0 +1,102 @@
+[
+  {
+    "qid": 17,
+    "query": "lehenga",
+    "type": "category",
+    "lang": "en",
+    "wear": "women",
+    "why": "Easy: a word CLIP already knows",
+    "model_a_pass": true,
+    "model_a_precision@5": 1.0
+  },
+  {
+    "qid": 45,
+    "query": "men's kurta",
+    "type": "category",
+    "lang": "en",
+    "wear": "men",
+    "why": "Same, for men's wear",
+    "model_a_pass": true,
+    "model_a_precision@5": 1.0
+  },
+  {
+    "qid": 156,
+    "query": "dulhe ki sherwani",
+    "type": "category",
+    "lang": "hinglish",
+    "wear": "men",
+    "why": "Some Hinglish already works",
+    "model_a_pass": true,
+    "model_a_precision@5": 1.0
+  },
+  {
+    "qid": 62,
+    "query": "blue saree",
+    "type": "colour",
+    "lang": "en",
+    "wear": "women",
+    "why": "Garment + colour",
+    "model_a_pass": true,
+    "model_a_precision@5": 0.8
+  },
+  {
+    "qid": 83,
+    "query": "printed palazzo",
+    "type": "craft_occasion",
+    "lang": "en",
+    "wear": "women",
+    "why": "Garment + decoration",
+    "model_a_pass": true,
+    "model_a_precision@5": 0.8
+  },
+  {
+    "qid": 10,
+    "query": "salwar",
+    "type": "category",
+    "lang": "en",
+    "wear": "women",
+    "why": "Indian garment word CLIP doesn't know (6,574 training captions)",
+    "model_a_pass": false,
+    "model_a_precision@5": 0.0
+  },
+  {
+    "qid": 176,
+    "query": "safed kurta gents",
+    "type": "colour",
+    "lang": "hinglish",
+    "wear": "men",
+    "why": "Hinglish colour 'safed' = white (246 training captions with safed + kurta)",
+    "model_a_pass": false,
+    "model_a_precision@5": 0.2
+  },
+  {
+    "qid": 173,
+    "query": "gulabi lehenga",
+    "type": "colour",
+    "lang": "hinglish",
+    "wear": "women",
+    "why": "Knows 'lehenga' (#1) but not 'gulabi' = pink",
+    "model_a_pass": false,
+    "model_a_precision@5": 0.2
+  },
+  {
+    "qid": 153,
+    "query": "men's mojari for wedding",
+    "type": "craft_occasion",
+    "lang": "en",
+    "wear": "men",
+    "why": "Garment + occasion together",
+    "model_a_pass": false,
+    "model_a_precision@5": 0.0
+  },
+  {
+    "qid": 194,
+    "query": "shaadi ke liye laal saree",
+    "type": "colour",
+    "lang": "hinglish",
+    "wear": "women",
+    "why": "Hardest: Hinglish colour + occasion (only 101 training captions)",
+    "model_a_pass": false,
+    "model_a_precision@5": 0.0
+  }
+]

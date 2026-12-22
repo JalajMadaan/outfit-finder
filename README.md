@@ -73,6 +73,7 @@ Targets are comparisons with plain CLIP's score, measured in Week 3, not made-up
 | Hinglish | 41 | 0.341 | 0.469 | 0.354 | 24% |
 
   Plain CLIP knows "lehenga" and "dupatta" but fails "salwar", "palazzo", "chunni" and "saree petticoat" (0/5), and is weakest on craft/occasion and Hinglish. The wording matters: "palazzo" scores 0/5, "palazzo pants" 5/5. Scores computed by `src/evaluate.py`, cross-checked with `ranx` (identical).
+- **Demo searches (10):** model A passes lehenga, men's kurta, dulhe ki sherwani, blue saree, printed palazzo, and fails salwar, safed kurta gents, gulabi lehenga, men's mojari for wedding, shaadi ke liye laal saree. Each fail is paired with a pass, and every fail's words appear in the training captions, so fine-tuning has a fair chance to fix it.
 
 ## Data pipeline (Week 2)
 

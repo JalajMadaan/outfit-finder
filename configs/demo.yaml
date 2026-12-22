@@ -1,0 +1,16 @@
+# The 10 demo queries for UI 1 / UI 2 (approved by Jalaj 2026-12-22). Easy -> hard.
+# Pass/fail for model A is computed by src/make_demo_queries.py from labels, never by eye.
+queries_file: data/test_queries.jsonl
+out_file: data/demo_queries.json
+model: a
+demo:
+  - {query: "lehenga",                   wear: women, why: "Easy: a word CLIP already knows"}
+  - {query: "men's kurta",               wear: men,   why: "Same, for men's wear"}
+  - {query: "dulhe ki sherwani",         wear: men,   why: "Some Hinglish already works"}
+  - {query: "blue saree",                wear: women, why: "Garment + colour"}
+  - {query: "printed palazzo",           wear: women, why: "Garment + decoration"}
+  - {query: "salwar",                    wear: women, why: "Indian garment word CLIP doesn't know (6,574 training captions)"}
+  - {query: "safed kurta gents",         wear: men,   why: "Hinglish colour 'safed' = white (246 training captions with safed + kurta)"}
+  - {query: "gulabi lehenga",            wear: women, why: "Knows 'lehenga' (#1) but not 'gulabi' = pink"}
+  - {query: "men's mojari for wedding",  wear: men,   why: "Garment + occasion together"}
+  - {query: "shaadi ke liye laal saree", wear: women, why: "Hardest: Hinglish colour + occasion (only 101 training captions)"}
