@@ -5,7 +5,10 @@ Type "sangeet ke liye pastel lehenga" or upload an outfit photo → top 5 matchi
 
 **Status:** Week 3 of 7 — search + evaluation.
 
-**New here? Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** (2-minute big picture: flow, what runs where, folder map, tech stack). Every design choice and its reasoning: [docs/DECISIONS.md](docs/DECISIONS.md).
+**New here? Read in this order:**
+1. [docs/PROJECT_GOALS.md](docs/PROJECT_GOALS.md): the problem, what we're building, how we'll know it worked
+2. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how it works, in plain words and diagrams
+3. [docs/DECISIONS.md](docs/DECISIONS.md): why each choice was made (detailed log)
 
 ## Data pipeline (Week 2)
 
