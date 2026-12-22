@@ -105,7 +105,8 @@ festive_outfit_finder/
 | 6 | `make_queries.py` | Writes the 194 test searches |
 | 7 | `embed.py` | Builds the search index |
 | 8 | `search_service.py` | The one front door to search: text or photo in, top 5 products out |
-| *next* | `metrics.py`, `evaluate.py`, `train.py` | Scoring, training |
+| 9 | `metrics.py` | Scores one search: Precision@5, MRR, NDCG@10 (and Recall@5 where it fits) |
+| *next* | `evaluate.py`, `train.py` | Score every model on all 194 searches, training |
 
 ---
 
