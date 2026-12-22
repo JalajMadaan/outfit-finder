@@ -42,9 +42,9 @@ flowchart LR
 | **1. Explore** | Give CLIP 50 photos and 15 garment names, and see how often it picks the right one. **46% right first time** (random guessing: 7%) | Laptop notebook | ✅ |
 | **2. Prepare data** | Take 45,000 products from the IndoFashion dataset, balance them (2,000 per garment type), clean messy titles, shrink images to 224 px, and **remove 1,017 training photos that were copies of test photos** | Kaggle (free GPU) | ✅ |
 | **3. Label & describe** | A second AI (**Qwen**, which can look at images) labels every photo's colour, decoration and occasion (~90% accurate when checked). From that we write **162,000 captions** like *"a maroon zari work saree for a wedding"* and *"shaadi ke liye laal saree"*. We also write **194 test searches** with known right answers | Kaggle + laptop | ✅ |
-| **4. Search & measure** | Put all 7,500 test photos into the search index, then score how often each search returns correct products | Laptop | 🔄 now |
+| **4. Search & measure** | Put all 7,500 test photos into the search index, then score how often each search returns correct products | Laptop | ✅ |
 | **5. Train** | Build a small CLIP from scratch (model B) to learn how it works inside, then fine-tune the real CLIP on our captions (model C) | Kaggle (GPU) | ⏭ |
-| **6. Show** | App 1: plain CLIP. App 2: plain vs fine-tuned side by side, plus "search by photo" | Streamlit Cloud | ⏭ |
+| **6. Show** | App 1: plain CLIP. App 2: plain vs fine-tuned side by side, plus "search by photo" | Streamlit Cloud | 🔄 App 1 live, App 2 in Week 6 |
 
 ---
 

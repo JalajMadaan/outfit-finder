@@ -3,7 +3,7 @@
 Text-and-photo search for Indian ethnic wear (sarees, lehengas, kurtas, sherwanis…), built on CLIP.
 Type *"shaadi ke liye laal lehenga"* or upload an outfit photo → see the 5 best-matching products.
 
-**Status:** Week 3 of 7 — search + evaluation.
+**Status:** Week 3 of 7 done; next: Week 4 (Mini-CLIP). **Try UI 1 (plain CLIP): https://outfit-finder-ui1.streamlit.app**
 **How it works:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (plain words + diagrams) · **Why each choice:** [docs/DECISIONS.md](docs/DECISIONS.md)
 
 ---
@@ -27,7 +27,7 @@ Delivered as two web apps:
 
 | App | Shows |
 |-----|-------|
-| **UI 1** | Plain CLIP, no training: what you get out of the box |
+| **UI 1** ([live](https://outfit-finder-ui1.streamlit.app)) | Plain CLIP, no training: what you get out of the box |
 | **UI 2** | Plain vs fine-tuned CLIP side by side, photo search, results table |
 
 ## Models compared
@@ -93,7 +93,7 @@ Targets are comparisons with plain CLIP's score, measured in Week 3, not made-up
 |------|-------------|
 | 1 | Zero-shot notebook: how good is CLIP out of the box? ✅ |
 | 2 | Clean, labelled, leak-free dataset + 194 test searches ✅ |
-| 3 | Search index ✅, scoring code ✅, plain-CLIP scores ✅, demo searches ✅, UI 1 built ✅, **UI 1 live** (deploy next) |
+| 3 ✅ | Search index, scoring code, plain-CLIP scores, demo searches, **UI 1 live** |
 | 4 | Mini-CLIP trained and scored |
 | 5 | Fine-tuned CLIP, experiments, weights on Hugging Face |
 | 6 | Full comparison, photo search, **UI 2 live**, Flat vs HNSW |
