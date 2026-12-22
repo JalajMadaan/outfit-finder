@@ -3,7 +3,9 @@
 Text-and-photo search for Indian ethnic wear (sarees, lehengas, kurtas, sherwanis…) built on CLIP.
 Type "sangeet ke liye pastel lehenga" or upload an outfit photo → top 5 matching products.
 
-**Status:** Week 2 of 7 done — dataset pipeline. Decisions and progress: [docs/DECISIONS.md](docs/DECISIONS.md).
+**Status:** Week 3 of 7 — search + evaluation.
+
+**New here? Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** (2-minute big picture: flow, what runs where, folder map, tech stack). Every design choice and its reasoning: [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Data pipeline (Week 2)
 

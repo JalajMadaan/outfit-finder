@@ -32,6 +32,7 @@ I am building this **to learn**, and to be interview-ready on CLIP, contrastive 
 - Point out anything an interviewer might ask about the step we just did.
 - Prefer simple, readable code over clever code. No new heavy dependencies without asking.
 - Keep `docs/DECISIONS.md` up to date: after each step add a progress-log row, a decision record for any new choice, and update the tooling table / how-to.
+- Keep `docs/ARCHITECTURE.md` (the big-picture page: flow, where things run, folder map, tech stack, status) in sync when a step finishes or the structure changes.
 
 ## 3. Fixed decisions
 
@@ -112,6 +113,8 @@ outfit-finder/
 ├── tests/               # pytest: loss shapes, metric values on toy data, no-leakage check
 └── indexes/             # model_a.index, model_c.index, ids.json
 ```
+
+Actual additions (see `docs/ARCHITECTURE.md` for the full current map): `docs/` (ARCHITECTURE.md, DECISIONS.md), `kaggle/<job>/` (one folder per GPU job: notebook + kernel-metadata.json, pushed with the Kaggle CLI), `tools/` (audit_app.py, fix_macos_openmp.sh), and pipeline steps split into separate scripts in `src/` (prepare_data, resize_images, dedupe, show_pairs, attributes, captions, make_queries, embed).
 
 Code style: small functions, type hints, docstrings that explain *why*. Config values in YAML, not hard-coded. Every script runnable as `python src/<script>.py --config configs/<file>.yaml`. Seed everything (`seed=42`).
 
