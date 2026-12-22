@@ -1,0 +1,195 @@
+qid,query,type,lang,n_relevant,precision@5,mrr@10,ndcg@10,demo_pass,top5
+1,saree,category,en,500,0.8,1.0,0.7421246259355073,True,test_242 test_241 test_6118 test_321 test_118
+2,sari,category,en,500,0.8,1.0,0.6994739030813919,True,test_378 test_227 test_241 test_413 test_3809
+3,women's saree,category,en,500,0.8,1.0,0.8899541168509599,True,test_242 test_321 test_6118 test_162 test_191
+4,traditional indian saree,category,en,500,0.8,1.0,0.8205228949141826,True,test_242 test_162 test_6118 test_241 test_129
+5,women's kurta,category,en,500,0.8,1.0,0.6994739030813919,True,test_7487 test_7026 test_7084 test_7380 test_1734
+6,kurti,category,en,500,0.2,0.3333333333333333,0.1736666713479918,False,test_942 test_2891 test_7084 test_2584 test_2671
+7,ladies kurta,category,en,500,0.6,1.0,0.6505132600483449,True,test_7487 test_7084 test_2983 test_2548 test_7087
+8,kurti for women,category,en,500,0.6,1.0,0.5810820381115676,True,test_7084 test_7197 test_1215 test_5444 test_7214
+9,leggings,category,en,500,0.8,1.0,0.8899541168509599,True,test_3495 test_3445 test_6326 test_3406 test_3011
+10,salwar,category,en,500,0.0,0.0,0.0,False,test_2023 test_1601 test_2938 test_2043 test_1544
+11,patiala salwar,category,en,500,0.0,0.0,0.0,False,test_59 test_6502 test_1570 test_1850 test_2043
+12,churidar leggings,category,en,500,0.0,0.1,0.06362078819895171,False,test_1201 test_1301 test_1570 test_1063 test_5546
+13,palazzo pants,category,en,500,1.0,1.0,0.9216017310213247,True,test_5969 test_5635 test_5612 test_5851 test_5903
+14,palazzo,category,en,500,0.0,0.0,0.0,False,test_509 test_1522 test_2189 test_1070 test_6366
+15,wide leg palazzo,category,en,500,0.6,0.5,0.611755947233009,False,test_1101 test_5666 test_5517 test_1352 test_5534
+16,women's palazzo trousers,category,en,500,0.8,1.0,0.8454256604216017,True,test_5981 test_5732 test_5880 test_5503 test_3027
+17,lehenga,category,en,500,1.0,1.0,1.0,True,test_3791 test_3794 test_3832 test_3682 test_3586
+18,lehenga choli,category,en,500,1.0,1.0,1.0,True,test_3832 test_3682 test_3791 test_3554 test_3794
+19,ghagra choli,category,en,500,0.6,0.5,0.4634464183177906,False,test_59 test_3559 test_172 test_3881 test_3832
+20,bridal lehenga,category,en,500,1.0,1.0,1.0,True,test_3525 test_3832 test_3791 test_3794 test_3682
+21,dupatta,category,en,500,1.0,1.0,1.0,True,test_1859 test_1794 test_1995 test_1569 test_1716
+22,chunni,category,en,500,0.0,0.0,0.0,False,test_5147 test_750 test_2671 test_6502 test_2610
+23,women's dupatta,category,en,500,1.0,1.0,1.0,True,test_1794 test_1998 test_1859 test_1569 test_1597
+24,dupatta stole,category,en,500,1.0,1.0,1.0,True,test_1694 test_1794 test_1859 test_1907 test_1569
+25,saree blouse,category,en,500,0.8,1.0,0.8611375561264454,True,test_505 test_124 test_875 test_687 test_802
+26,blouse,category,en,500,0.8,1.0,0.914856882358379,True,test_692 test_702 test_603 test_966 test_7427
+27,readymade blouse,category,en,500,1.0,1.0,1.0,True,test_692 test_667 test_654 test_845 test_702
+28,designer blouse for saree,category,en,500,0.2,0.2,0.08514311764162098,False,test_242 test_2331 test_403 test_114 test_539
+29,gown,category,en,500,0.2,1.0,0.2863459897524692,False,test_2084 test_6348 test_6068 test_3671 test_6137
+30,ethnic gown,category,en,500,0.0,0.0,0.0,False,test_1850 test_1892 test_5944 test_1968 test_246
+31,anarkali gown,category,en,500,0.0,0.125,0.06943122193677727,False,test_3671 test_59 test_3855 test_3632 test_3996
+32,long gown for women,category,en,500,0.2,0.3333333333333333,0.11004588314904008,False,test_3799 test_3663 test_2071 test_3599 test_259
+33,dhoti pants,category,en,500,0.6,1.0,0.5670429581667766,True,test_1387 test_2541 test_1291 test_3166 test_1299
+34,dhoti,category,en,500,0.6,1.0,0.7000949683025056,True,test_1387 test_6414 test_1465 test_2541 test_1291
+35,women's dhoti pants,category,en,500,0.4,0.5,0.22400556151517553,False,test_3193 test_1067 test_3102 test_2541 test_1291
+36,harem dhoti pants,category,en,500,0.6,0.5,0.4818809355796682,False,test_2541 test_1291 test_1067 test_3166 test_1330
+37,petticoat,category,en,500,0.4,1.0,0.6464018466408364,False,test_6010 test_6124 test_446 test_5579 test_391
+38,saree petticoat,category,en,500,0.0,0.0,0.0,False,test_411 test_463 test_49 test_453 test_391
+39,underskirt for saree,category,en,500,0.0,0.125,0.13305201013572898,False,test_453 test_463 test_488 test_411 test_49
+40,saree inskirt,category,en,500,0.2,0.25,0.1731866333482261,False,test_463 test_453 test_241 test_6433 test_411
+41,women's mojari,category,en,500,0.2,0.5,0.2082936658103318,False,test_4477 test_4740 test_4110 test_4060 test_4108
+42,jutti for women,category,en,500,0.2,0.3333333333333333,0.11004588314904008,False,test_4094 test_4281 test_4991 test_1263 test_5757
+43,ladies juttis,category,en,500,0.6,0.5,0.46158906992086357,False,test_4094 test_4991 test_4350 test_4636 test_4901
+44,punjabi jutti for women,category,en,500,0.0,0.0,0.0,False,test_30 test_821 test_869 test_3036 test_1914
+45,men's kurta,category,en,500,1.0,1.0,1.0,True,test_2891 test_2555 test_2623 test_2732 test_2734
+46,kurta for men,category,en,500,1.0,1.0,1.0,True,test_2806 test_2790 test_2609 test_2928 test_2983
+47,gents kurta,category,en,500,1.0,1.0,1.0,True,test_2983 test_2623 test_2981 test_2891 test_2734
+48,men's ethnic kurta,category,en,500,1.0,1.0,0.866947989864271,True,test_2623 test_2891 test_2983 test_2635 test_2535
+49,nehru jacket,category,en,500,1.0,1.0,1.0,True,test_5021 test_5434 test_5038 test_5023 test_5050
+50,modi jacket,category,en,500,0.8,1.0,0.8611375561264454,True,test_5499 test_6916 test_5384 test_5416 test_5031
+51,men's ethnic waistcoat,category,en,500,1.0,1.0,1.0,True,test_5184 test_5492 test_5458 test_5276 test_5114
+52,nehru jacket for men,category,en,500,1.0,1.0,1.0,True,test_5021 test_5069 test_5434 test_5050 test_5023
+53,sherwani,category,en,500,1.0,1.0,1.0,True,test_6818 test_6639 test_6938 test_6877 test_6628
+54,men's sherwani,category,en,500,1.0,1.0,1.0,True,test_6877 test_6818 test_6639 test_6582 test_6778
+55,wedding sherwani,category,en,500,1.0,1.0,1.0,True,test_6639 test_6818 test_6877 test_6843 test_6778
+56,groom sherwani,category,en,500,1.0,1.0,1.0,True,test_6877 test_6818 test_6639 test_6582 test_6778
+57,men's mojari,category,en,500,1.0,1.0,0.8701249883466593,True,test_4109 test_4428 test_4223 test_4242 test_4161
+58,jutti for men,category,en,500,0.2,0.25,0.09478836436955078,False,test_1299 test_3300 test_1390 test_4427 test_5461
+59,men's ethnic footwear,category,en,500,1.0,1.0,0.8521705090845474,True,test_4109 test_4342 test_4133 test_4401 test_4248
+60,nagra shoes for men,category,en,500,0.8,1.0,0.8115558478722846,True,test_4029 test_4410 test_4929 test_4086 test_4061
+61,pink saree,colour,en,69,0.6,1.0,0.7026305163854645,True,test_111 test_3749 test_380 test_353 test_296
+62,blue saree,colour,en,46,0.8,1.0,0.8205228949141826,True,test_152 test_304 test_118 test_101 test_318
+63,green saree,colour,en,44,0.6,1.0,0.5861163849908828,True,test_87 test_364 test_1883 test_227 test_389
+64,printed saree,craft_occasion,en,181,0.4,0.3333333333333333,0.3398414932237254,False,test_403 test_356 test_321 test_241 test_43
+65,embroidered saree,craft_occasion,en,141,0.0,0.1111111111111111,0.12987501165334076,False,test_449 test_1669 test_162 test_1502 test_129
+66,saree for festival,craft_occasion,en,252,0.2,0.5,0.13886244387355454,False,test_242 test_321 test_249 test_6135 test_6118
+67,saree for wedding,craft_occasion,en,173,0.6,1.0,0.6015720654566381,True,test_242 test_118 test_321 test_404 test_114
+68,blue kurti,colour,en,56,0.2,0.5,0.2082936658103318,False,test_886 test_7150 test_2931 test_512 test_668
+69,pink kurti,colour,en,53,0.6,1.0,0.5606114592078373,True,test_7199 test_2697 test_7181 test_7015 test_2795
+70,black kurti,colour,en,51,0.4,0.3333333333333333,0.2742654694553681,False,test_6485 test_2208 test_7154 test_7046 test_7408
+71,printed kurti,craft_occasion,en,261,0.6,1.0,0.702728403557943,True,test_7073 test_7380 test_7366 test_2954 test_7026
+72,embroidered kurti,craft_occasion,en,183,0.6,1.0,0.67175898907361,True,test_7380 test_7084 test_7366 test_7154 test_7487
+73,kurti for festival,craft_occasion,en,74,0.0,0.0,0.0,False,test_7084 test_5444 test_2983 test_7380 test_2954
+74,black leggings,colour,en,64,1.0,1.0,1.0,True,test_3495 test_3126 test_3196 test_3011 test_3021
+75,red leggings,colour,en,52,1.0,1.0,1.0,True,test_3347 test_3124 test_3326 test_3004 test_3213
+76,white leggings,colour,en,52,0.6,1.0,0.804810999209339,True,test_3024 test_3026 test_3495 test_3325 test_3448
+77,printed leggings,craft_occasion,en,58,0.6,1.0,0.5199967979955745,True,test_3226 test_3282 test_5660 test_3030 test_1301
+78,embroidered leggings,craft_occasion,en,28,0.2,0.25,0.09478836436955078,False,test_3448 test_3035 test_3384 test_3482 test_3374
+79,black palazzo,colour,en,71,0.4,0.5,0.3764459522792426,False,test_3574 test_5609 test_6707 test_5517 test_3799
+80,white palazzo,colour,en,65,0.4,0.5,0.35705757165090446,False,test_5534 test_5971 test_3119 test_1352 test_5782
+81,red palazzo,colour,en,62,0.4,0.3333333333333333,0.2781981696179509,False,test_875 test_1241 test_5601 test_5792 test_840
+82,plain palazzo,craft_occasion,en,250,0.0,0.1,0.06362078819895171,False,test_3448 test_6422 test_2671 test_336 test_509
+83,printed palazzo,craft_occasion,en,143,0.8,1.0,0.7948833326720564,True,test_5562 test_7245 test_5502 test_5852 test_5923
+84,pink lehenga,colour,en,86,0.8,1.0,0.8389574121760602,True,test_3787 test_3736 test_3525 test_3682 test_3832
+85,blue lehenga,colour,en,55,0.6,0.5,0.382414714083678,False,test_3791 test_3931 test_3546 test_3729 test_3724
+86,red lehenga,colour,en,53,0.4,0.25,0.24936270394794902,False,test_3704 test_3682 test_3781 test_3935 test_3589
+87,printed lehenga,craft_occasion,en,43,0.0,0.1111111111111111,0.06625422345438903,False,test_3832 test_3794 test_3525 test_3949 test_179
+88,lehenga for festival,craft_occasion,en,25,0.0,0.0,0.0,False,test_3832 test_3794 test_3525 test_3682 test_3586
+89,pink dupatta,colour,en,73,0.8,1.0,0.6969383549984332,True,test_1967 test_1725 test_1945 test_2023 test_1599
+90,blue dupatta,colour,en,65,0.6,0.5,0.4131279133289227,False,test_248 test_1548 test_1720 test_1993 test_463
+91,red dupatta,colour,en,57,0.6,1.0,0.5548989126424904,True,test_1716 test_6866 test_1502 test_1810 test_1592
+92,embroidered dupatta,craft_occasion,en,205,0.6,1.0,0.6082965289412681,True,test_1995 test_485 test_420 test_1669 test_1950
+93,printed dupatta,craft_occasion,en,165,0.6,0.3333333333333333,0.5111707781750245,False,test_1995 test_1694 test_1547 test_1519 test_1623
+94,dupatta for daily wear,craft_occasion,en,205,0.2,0.25,0.37249286693834416,False,test_1794 test_1694 test_1938 test_1569 test_1859
+95,dupatta for festival,craft_occasion,en,184,0.6,0.5,0.45184593602045525,False,test_1794 test_1859 test_1923 test_1694 test_1938
+96,red blouse,colour,en,77,1.0,1.0,0.9305687780632227,True,test_659 test_765 test_789 test_885 test_851
+97,black blouse,colour,en,64,0.6,1.0,0.7385567757549499,True,test_593 test_595 test_525 test_999 test_1357
+98,gold blouse,colour,en,45,1.0,1.0,0.7885497208855957,True,test_712 test_621 test_646 test_872 test_736
+99,embroidered blouse,craft_occasion,en,282,0.2,0.2,0.22979561007468535,False,test_7191 test_986 test_702 test_7380 test_600
+100,plain blouse,craft_occasion,en,108,0.0,0.0,0.0,False,test_3216 test_879 test_1323 test_6085 test_692
+101,blouse for festival,craft_occasion,en,213,0.2,0.3333333333333333,0.31328481690174087,False,test_875 test_7427 test_845 test_667 test_794
+102,blouse for daily wear,craft_occasion,en,202,0.8,0.5,0.4950940324881554,False,test_845 test_999 test_543 test_966 test_702
+103,blue gown,colour,en,63,0.6,1.0,0.5326208815196265,True,test_2084 test_2495 test_2216 test_3776 test_3931
+104,black gown,colour,en,47,0.4,0.3333333333333333,0.2735872697693364,False,test_3914 test_3799 test_2262 test_5527 test_2359
+105,navy gown,colour,en,46,0.0,0.125,0.13568544539116628,False,test_5842 test_5553 test_5677 test_5579 test_6434
+106,embroidered gown,craft_occasion,en,255,0.0,0.0,0.0,False,test_3833 test_5872 test_3799 test_5675 test_3243
+107,printed gown,craft_occasion,en,198,0.6,1.0,0.7097402150304354,True,test_2294 test_5872 test_2494 test_2155 test_2314
+108,gown for daily wear,craft_occasion,en,170,0.0,0.0,0.0,False,test_3599 test_2135 test_3826 test_3799 test_5579
+109,gown for wedding,craft_occasion,en,119,0.2,0.2,0.08514311764162098,False,test_3638 test_3695 test_3799 test_5811 test_2135
+110,white dhoti pants,colour,en,73,0.6,1.0,0.5958595188912912,True,test_1387 test_1015 test_3310 test_3173 test_1005
+111,black dhoti pants,colour,en,61,0.2,0.2,0.22082856303278728,False,test_3166 test_3371 test_3480 test_3221 test_1359
+112,red dhoti pants,colour,en,59,0.4,0.25,0.38317041576387256,False,test_6303 test_6199 test_5577 test_1037 test_1140
+113,plain dhoti pants,craft_occasion,en,319,0.2,0.5,0.2758471541718663,False,test_3193 test_1067 test_3102 test_3166 test_6457
+114,printed dhoti pants,craft_occasion,en,50,0.0,0.16666666666666666,0.07839826897867533,False,test_5546 test_5606 test_5865 test_5777 test_3127
+115,dhoti pants for festival,craft_occasion,en,28,0.0,0.0,0.0,False,test_1387 test_1067 test_6414 test_2541 test_1291
+116,red petticoat,colour,en,63,0.2,0.25,0.2940945979596688,False,test_5522 test_446 test_5893 test_6149 test_3956
+117,pink petticoat,colour,en,56,0.2,0.25,0.37960256558331507,False,test_2450 test_2034 test_2468 test_6216 test_5906
+118,green petticoat,colour,en,48,0.8,1.0,0.6470538417566039,True,test_6346 test_1556 test_6000 test_6264 test_6250
+119,embroidered petticoat,craft_occasion,en,20,0.0,0.0,0.0,False,test_446 test_6124 test_6010 test_5893 test_3702
+120,petticoat for wedding,craft_occasion,en,33,0.2,1.0,0.22009176629808017,False,test_6010 test_6124 test_6349 test_2034 test_6002
+121,petticoat for festival,craft_occasion,en,33,0.0,0.0,0.0,False,test_446 test_6124 test_6010 test_391 test_5579
+122,women's brown jutti,colour,en,59,0.8,1.0,0.8115558478722846,True,test_4741 test_4908 test_4746 test_4870 test_4793
+123,women's pink jutti,colour,en,43,0.2,1.0,0.22009176629808017,False,test_4648 test_7327 test_5595 test_6359 test_1176
+124,women's black jutti,colour,en,41,0.6,0.5,0.3187939258847263,False,test_4477 test_4942 test_4415 test_4591 test_4777
+125,women's embroidered jutti,craft_occasion,en,369,0.2,0.25,0.23177307466786254,False,test_592 test_711 test_867 test_4557 test_821
+126,women's sequin jutti,craft_occasion,en,37,0.2,0.5,0.2082936658103318,False,test_4776 test_4973 test_1998 test_507 test_3740
+127,women's jutti for daily wear,craft_occasion,en,326,0.0,0.0,0.0,False,test_994 test_3437 test_7407 test_886 test_7197
+128,women's jutti for festival,craft_occasion,en,126,0.0,0.0,0.0,False,test_592 test_6116 test_927 test_801 test_1958
+129,men's white kurta,colour,en,71,0.8,0.5,0.7015099647232446,False,test_6738 test_2615 test_2623 test_2885 test_2790
+130,men's blue kurta,colour,en,55,0.6,1.0,0.6531466953037821,True,test_2734 test_2931 test_6572 test_2891 test_2762
+131,men's black kurta,colour,en,41,0.8,1.0,0.7720617383222417,True,test_2981 test_2739 test_2535 test_2507 test_6720
+132,men's plain kurta,craft_occasion,en,334,0.8,1.0,0.7948833326720564,True,test_2555 test_2790 test_2978 test_2702 test_2949
+133,men's embroidered kurta,craft_occasion,en,77,0.2,1.0,0.36288691033421744,False,test_2623 test_5164 test_5087 test_5015 test_2633
+134,men's kurta for festival,craft_occasion,en,74,0.2,0.2,0.08514311764162098,False,test_2983 test_2790 test_2949 test_2623 test_2891
+135,blue nehru jacket,colour,en,64,0.8,1.0,0.7093753650484099,True,test_5069 test_5173 test_5050 test_5012 test_5009
+136,beige nehru jacket,colour,en,62,0.8,1.0,0.84860265890399,True,test_5272 test_5242 test_5459 test_5005 test_5038
+137,black nehru jacket,colour,en,53,0.8,1.0,0.914856882358379,True,test_5464 test_5340 test_5144 test_5216 test_5148
+138,plain nehru jacket,craft_occasion,en,256,1.0,1.0,1.0,True,test_5021 test_5434 test_5392 test_5023 test_5217
+139,embroidered nehru jacket,craft_occasion,en,98,0.4,1.0,0.3746661058764784,False,test_5271 test_5434 test_5242 test_5050 test_5296
+140,nehru jacket for daily wear,craft_occasion,en,265,0.8,1.0,0.6994739030813919,True,test_5021 test_5434 test_5038 test_5069 test_5050
+141,nehru jacket for festival,craft_occasion,en,133,0.0,0.1,0.06362078819895171,False,test_5021 test_5434 test_5136 test_5171 test_5400
+142,beige sherwani,colour,en,76,0.6,0.5,0.4736695902179647,False,test_6818 test_6936 test_6852 test_6877 test_6719
+143,blue sherwani,colour,en,54,0.8,1.0,0.6235744328990731,True,test_6596 test_6582 test_6757 test_6839 test_6798
+144,black sherwani,colour,en,46,0.6,1.0,0.7759944384848244,True,test_6944 test_2934 test_6906 test_6960 test_2535
+145,printed sherwani,craft_occasion,en,37,0.2,0.3333333333333333,0.17630010660342912,False,test_6928 test_5067 test_6545 test_6639 test_6946
+146,plain sherwani,craft_occasion,en,26,0.2,0.3333333333333333,0.11004588314904008,False,test_6818 test_2782 test_6767 test_6601 test_6697
+147,men's brown mojari,colour,en,169,0.8,1.0,0.8512360941594274,True,test_4218 test_4042 test_4279 test_4467 test_4604
+148,men's black mojari,colour,en,126,1.0,1.0,0.933745776545611,True,test_4237 test_4490 test_4242 test_4126 test_4083
+149,men's blue mojari,colour,en,40,1.0,1.0,0.9266360779006401,True,test_4055 test_4118 test_4423 test_4204 test_4069
+150,men's embroidered mojari,craft_occasion,en,248,0.0,0.125,0.13568544539116628,False,test_4754 test_4982 test_4551 test_4988 test_4549
+151,men's plain mojari,craft_occasion,en,157,1.0,1.0,0.7846170207230129,True,test_4467 test_4490 test_4161 test_4109 test_4249
+152,men's mojari for daily wear,craft_occasion,en,385,0.8,0.5,0.7799082337019199,False,test_4588 test_4042 test_4109 test_4005 test_4223
+153,men's mojari for wedding,craft_occasion,en,68,0.0,0.0,0.0,False,test_4392 test_4042 test_4594 test_4569 test_4109
+154,shaadi ke liye lehenga,category,hinglish,500,1.0,1.0,1.0,True,test_3832 test_3791 test_3525 test_3682 test_3794
+155,dulhan ka lehenga,category,hinglish,500,1.0,1.0,0.9363792118010483,True,test_3832 test_3791 test_3525 test_3682 test_3794
+156,dulhe ki sherwani,category,hinglish,500,1.0,1.0,1.0,True,test_6944 test_6906 test_6767 test_6596 test_6818
+157,shaadi ke liye sherwani,category,hinglish,500,1.0,1.0,1.0,True,test_6639 test_6818 test_6777 test_6598 test_6768
+158,gents ka kurta,category,hinglish,500,1.0,1.0,0.8572048559638628,True,test_2891 test_2983 test_2671 test_2981 test_2889
+159,mardon ka kurta,category,hinglish,500,0.8,1.0,0.9052116356304493,True,test_2891 test_2983 test_2989 test_6572 test_2543
+160,ladies kurti,category,hinglish,500,1.0,1.0,0.8521705090845474,True,test_7084 test_7307 test_7197 test_7154 test_7368
+161,aurton ki kurti,category,hinglish,500,0.0,0.0,0.0,False,test_2891 test_2671 test_2806 test_2584 test_5147
+162,ladies jutti,category,hinglish,500,0.2,0.2,0.08514311764162098,False,test_4094 test_4281 test_6208 test_6132 test_4880
+163,mardana jutti,category,hinglish,500,0.0,0.0,0.0,False,test_2415 test_7298 test_5103 test_2789 test_6896
+164,saree ke neeche ka petticoat,category,hinglish,500,0.0,0.0,0.0,False,test_3876 test_3729 test_49 test_411 test_1963
+165,saree ka blouse,category,hinglish,500,0.8,1.0,0.8899541168509599,True,test_505 test_875 test_124 test_779 test_858
+166,ladies chunni,category,hinglish,500,0.0,0.0,0.0,False,test_7071 test_4094 test_7283 test_750 test_7269
+167,dhoti wali pant,category,hinglish,500,0.6,1.0,0.7026305163854645,True,test_1369 test_6414 test_1455 test_1299 test_3269
+168,ladies patiala salwar,category,hinglish,500,0.0,0.0,0.0,False,test_2023 test_2114 test_2043 test_7140 test_1861
+169,kurte ke upar wali jacket,category,hinglish,500,0.8,1.0,0.7631925784528223,True,test_5040 test_5326 test_5097 test_6873 test_5148
+170,lamba gown,category,hinglish,500,0.2,0.25,0.09478836436955078,False,test_3671 test_3599 test_1789 test_2135 test_3799
+171,ladies palazzo pant,category,hinglish,500,0.4,1.0,0.5900490851534655,False,test_5732 test_3273 test_3382 test_1057 test_5815
+172,laal saree,colour,hinglish,35,0.4,1.0,0.568003577662161,False,test_357 test_327 test_63 test_3427 test_6303
+173,gulabi lehenga,colour,hinglish,86,0.2,1.0,0.2934556883974402,False,test_3832 test_3794 test_3791 test_3682 test_3554
+174,neeli kurti,colour,hinglish,56,0.0,0.0,0.0,False,test_942 test_7026 test_845 test_7487 test_867
+175,kaali kurti,colour,hinglish,51,0.0,0.16666666666666666,0.07839826897867533,False,test_942 test_845 test_7084 test_7026 test_1850
+176,safed kurta gents,colour,hinglish,71,0.2,0.2,0.15850703974098102,False,test_2702 test_2981 test_5404 test_2983 test_2623
+177,kaala kurta gents,colour,hinglish,41,0.4,1.0,0.388244052766991,False,test_2981 test_2869 test_6720 test_2739 test_2891
+178,laal dupatta,colour,hinglish,57,0.4,0.3333333333333333,0.4800032020044255,False,test_1660 test_1810 test_1716 test_6866 test_1592
+179,gulabi dupatta,colour,hinglish,73,0.2,0.25,0.09478836436955078,False,test_1569 test_1794 test_1716 test_1923 test_59
+180,kaali leggings,colour,hinglish,64,0.0,0.0,0.0,False,test_1201 test_1301 test_3437 test_5546 test_1063
+181,safed leggings,colour,hinglish,52,0.0,0.1111111111111111,0.06625422345438903,False,test_3035 test_3265 test_3179 test_3268 test_3011
+182,laal blouse,colour,hinglish,77,0.6,0.5,0.6851198693323691,False,test_7304 test_600 test_875 test_845 test_885
+183,sunehra blouse,colour,hinglish,45,0.0,0.16666666666666666,0.15176219107803537,False,test_845 test_603 test_543 test_602 test_7380
+184,neela gown,colour,hinglish,63,0.0,0.0,0.0,False,test_3762 test_3599 test_3950 test_3671 test_3799
+185,safed dhoti,colour,hinglish,73,0.4,0.5,0.3787833386759354,False,test_1465 test_1072 test_1387 test_6414 test_2541
+186,shaadi ke liye laal lehenga,colour,hinglish,53,0.4,0.3333333333333333,0.2685529228900211,False,test_3682 test_3791 test_3589 test_3832 test_3935
+187,shaadi ke liye saree,craft_occasion,hinglish,173,0.6,0.5,0.5278432933752526,False,test_1900 test_129 test_1502 test_454 test_226
+188,tyohar ke liye saree,craft_occasion,hinglish,252,0.0,0.1,0.06362078819895171,False,test_378 test_241 test_1570 test_6118 test_404
+189,tyohar ke liye kurti,craft_occasion,hinglish,74,0.0,0.0,0.0,False,test_2891 test_2671 test_2584 test_2942 test_5147
+190,shaadi ke liye gown,craft_occasion,hinglish,119,0.0,0.0,0.0,False,test_1789 test_3589 test_3791 test_3884 test_3625
+191,party wala gown,craft_occasion,hinglish,89,0.2,0.3333333333333333,0.18340980524840012,False,test_59 test_1789 test_2106 test_378 test_3671
+192,tyohar ke liye nehru jacket,craft_occasion,hinglish,133,0.0,0.125,0.06943122193677727,False,test_5021 test_5434 test_5038 test_5023 test_5449
+193,rozana pehenne ka dupatta,craft_occasion,hinglish,205,0.2,1.0,0.22009176629808017,False,test_1569 test_59 test_1716 test_3949 test_1597
+194,shaadi ke liye laal saree,colour,hinglish,21,0.0,0.16666666666666666,0.14465249243306436,False,test_63 test_357 test_249 test_171 test_498

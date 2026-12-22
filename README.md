@@ -62,7 +62,17 @@ Targets are comparisons with plain CLIP's score, measured in Week 3, not made-up
 - **Zero-shot (50 val images):** plain CLIP names the garment correctly 46% of the time first try, and 82% within its top 5 guesses (random: 7%).
 - **Data pipeline (Week 2):** 28,983 clean training products, 1,017 near-copies of test photos removed, 162k captions, 194 test searches.
 - **Search:** model A's index of 7,500 products is built; a search takes under 1 ms.
-- Full scores for model A: Week 3.
+- **Model A (plain CLIP) on the 194 test searches**, the baseline to beat:
+
+| Searches | # | Precision@5 | MRR@10 | NDCG@10 | Demo pass |
+|---|---|---|---|---|---|
+| All | 194 | 0.480 | 0.605 | 0.473 | 43% |
+| Category | 78 | 0.600 | 0.699 | 0.591 | 59% |
+| Colour | 61 | 0.508 | 0.657 | 0.497 | 44% |
+| Craft / occasion | 55 | 0.280 | 0.414 | 0.279 | 20% |
+| Hinglish | 41 | 0.341 | 0.469 | 0.354 | 24% |
+
+  Plain CLIP knows "lehenga" and "dupatta" but fails "salwar", "palazzo", "chunni" and "saree petticoat" (0/5), and is weakest on craft/occasion and Hinglish. The wording matters: "palazzo" scores 0/5, "palazzo pants" 5/5. Scores computed by `src/evaluate.py`, cross-checked with `ranx` (identical).
 
 ## Data pipeline (Week 2)
 

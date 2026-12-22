@@ -1,0 +1,6 @@
+model,group,n_queries,precision@5,mrr@10,ndcg@10,demo_pass
+a,all,194,0.48,0.605,0.473,0.433
+a,category,78,0.6,0.699,0.591,0.59
+a,colour,61,0.508,0.657,0.497,0.443
+a,craft_occasion,55,0.28,0.414,0.279,0.2
+a,hinglish,41,0.341,0.469,0.354,0.244

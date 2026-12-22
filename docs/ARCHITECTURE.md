@@ -90,7 +90,8 @@ festive_outfit_finder/
 ├── tests/           Automatic checks for the code
 ├── tools/           Helpers (label-checking app, macOS fix)
 ├── data/            Generated tables (not in git)
-└── indexes/         Search indexes (not in git)
+├── indexes/         Search indexes (not in git)
+└── results/         Scores per model (results.csv, per-query files)
 ```
 
 **`src/`, in the order things happen:**
@@ -106,7 +107,8 @@ festive_outfit_finder/
 | 7 | `embed.py` | Builds the search index |
 | 8 | `search_service.py` | The one front door to search: text or photo in, top 5 products out |
 | 9 | `metrics.py` | Scores one search: Precision@5, MRR, NDCG@10 (and Recall@5 where it fits) |
-| *next* | `evaluate.py`, `train.py` | Score every model on all 194 searches, training |
+| 10 | `evaluate.py` | Scores a model on all 194 searches → `results/` |
+| *next* | `apps/ui1_raw_clip.py`, `train.py` | UI 1, training |
 
 ---
 

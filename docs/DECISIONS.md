@@ -17,6 +17,7 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 
 | Date | Week | What we did | Why / notes |
 |------|------|-------------|-------------|
+| 2026-12-22 | 3 | **Row A done.** `src/evaluate.py` + `configs/evaluate.yaml`: 194 queries in ~3.5 s on CPU → `results/results.csv` + `results/per_query_a.csv` (scores, demo pass, top-5 ids). Model A: P@5 0.480, MRR@10 0.605, NDCG@10 0.473, demo pass 84/194. By type P@5: category 0.600, colour 0.508, craft/occasion 0.280, Hinglish 0.341. **ranx 0.6 cross-check identical** (throwaway venv, not in requirements). Zero at P@5: salwar, patiala salwar, palazzo, chunni, ethnic gown, saree petticoat, punjabi jutti for women; but "palazzo pants" 5/5 | D-32. Not suspiciously high (no leakage signal) |
 | 2026-12-22 | 3 | `src/metrics.py` (Claude wrote it at the user's request): `hits_at_k`, `precision_at_k`, `recall_at_k`, `reciprocal_rank`, `ndcg_at_k` for one query (binary relevance). `tests/test_metrics.py`: hand-worked toy values, the NDCG `min(k, len(relevant))` ideal-list detail, and the capped-recall example (6 tests; 30 total pass) | ranx cross-check next, in evaluate step |
 | 2026-12-22 | 3 | **Metric plan changed:** checked relevant counts per query (category 500; colour 21–169, median 57; craft/occasion 20–385, median 157) → Recall@5 capped at 1–25%, F1@5 ≈ 2·recall, both uninformative. Headline = Precision@5, MRR, NDCG@10 (+ Hinglish Precision@5). Recall@5 kept for one-answer tasks (epoch selection, Flickr8k); macro-F1 for 15-class classification. CLAUDE.md §5 + README updated | D-31 (user agreed) |
 | 2026-12-22 | 3 | `src/search_service.py`: `search_text`, `search_texts` (batch, for evaluate.py), `search_image`; loads model + index + ids + product info once per model (`functools.cache`); paths resolved from the repo root so it runs from any folder. `tests/test_search_service.py` with a fake encoder (24 tests pass). Found: 3,751 empty cleaned titles load as NaN → filled with "" | D-30 |
@@ -296,6 +297,12 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 - **Why:** pick metrics from what the user sees and from each metric's best possible value. The shopper sees 5 results; precision matches that, MRR rewards a correct first result, NDCG rewards good order.
 - **Interview angle:** *"Why not recall?"* → it is capped by the number of relevant items; always check a metric's ceiling before comparing models. *"When is recall right?"* → when the relevant set is small (one-to-one retrieval like image↔caption), or in recall-oriented systems (first-stage candidate retrieval before a re-ranker, legal/patent search).
 
+### D-32 · `evaluate.py`: top 10 per query, per-query file, ranx check outside requirements — `Accepted`
+- **Decision:** fetch the top 10 per query (enough for P@5, MRR@10, NDCG@10), score with `metrics.py`, average overall / per type / Hinglish → `results/results.csv` (committed, goes in the README). Also save `results/per_query_{model}.csv` (scores, demo pass, top-5 ids) for picking demo queries and error analysis. MRR is cut at 10 (MRR@10): a first hit below rank 10 counts as 0, which is what a shopper would experience anyway.
+- **ranx check:** ran once in a throwaway venv in the scratchpad (ranx pulls in numba, a heavy dependency not needed at runtime). P@5, MRR@10, NDCG@10 identical to ours on all 194 queries.
+- **Why:** one script, the same for every model; a model is just a name in the config. Per-query rows make mistakes visible instead of hiding them in an average.
+- **Interview angle:** *"How do you know your metric code is right?"* → hand-worked toy tests, then identical numbers to a standard library (ranx) on the real run. *"What did the baseline teach you?"* → CLIP knows common garment words but not Indian ones (salwar, chunni), is sensitive to wording (palazzo 0/5 vs palazzo pants 5/5), and is weakest on craft/occasion and Hinglish, which is what fine-tuning should fix.
+
 <!-- Template for new decisions:
 ### D-xx · Title — `Status`
 - **Context:**
@@ -376,6 +383,12 @@ python src/search_service.py --model a --query "pink saree"          # top 5
 python src/search_service.py --model a --query "dulhe ki sherwani" --k 10
 ```
 Check: prints rank, score, class, id and title. In code: `from search_service import search_text`.
+
+### Score a model on the test queries
+```bash
+python src/evaluate.py --config configs/evaluate.yaml     # models listed in the config
+```
+Check: prints the summary table; writes `results/results.csv` and `results/per_query_<model>.csv`.
 
 ### Use the Kaggle CLI (laptop)
 ```bash

@@ -1,0 +1,5 @@
+# Score each model on the test queries (Week 3+). Metrics: D-31.
+queries: data/test_queries.jsonl   # 194 queries, each with its relevant product ids
+models: [a]                        # add c in Week 5 (needs indexes/model_c.index)
+k: 10                              # results fetched per query (enough for NDCG@10)
+out_dir: results                   # results.csv (summary) + per_query_{model}.csv
