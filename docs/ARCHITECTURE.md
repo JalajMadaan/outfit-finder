@@ -2,7 +2,7 @@
 
 > **In one sentence:** you type *"shaadi ke liye laal lehenga"*, and the app shows the 5 products that match best, using an AI model (CLIP) that understands both pictures and words.
 
-Why this page exists: to explain the whole project in a few minutes. For *why* each choice was made, see [DECISIONS.md](DECISIONS.md). For *what we're aiming for*, see [PROJECT_GOALS.md](PROJECT_GOALS.md).
+Why this page exists: to explain the whole project in a few minutes. For *what we are aiming for*, see the [README](../README.md). For *why* each choice was made, see [DECISIONS.md](DECISIONS.md).
 
 ---
 
@@ -82,7 +82,7 @@ flowchart LR
 ```
 festive_outfit_finder/
 ├── README.md        Start here
-├── docs/            ARCHITECTURE (this page) · PROJECT_GOALS · DECISIONS (why)
+├── docs/            ARCHITECTURE (this page) · DECISIONS (why)
 ├── notebooks/       01_zero_shot: the first experiment
 ├── src/             The pipeline, one script per step
 ├── configs/         All settings (no numbers hidden in code)

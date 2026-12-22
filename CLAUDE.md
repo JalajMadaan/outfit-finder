@@ -32,7 +32,7 @@ I am building this **to learn**, and to be interview-ready on CLIP, contrastive 
 - Point out anything an interviewer might ask about the step we just did.
 - Prefer simple, readable code over clever code. No new heavy dependencies without asking.
 - Keep `docs/DECISIONS.md` up to date: after each step add a progress-log row, a decision record for any new choice, and update the tooling table / how-to.
-- Keep `docs/ARCHITECTURE.md` (plain-language big picture) and `docs/PROJECT_GOALS.md` (aims and success criteria) in sync when a step finishes or the structure changes.
+- Keep `README.md` (problem, goals, results, roadmap) and `docs/ARCHITECTURE.md` (plain-language big picture) in sync when a step finishes or the structure changes.
 
 ## 3. Fixed decisions
 
