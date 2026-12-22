@@ -17,6 +17,7 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 
 | Date | Week | What we did | Why / notes |
 |------|------|-------------|-------------|
+| 2026-12-22 | 3 | **UI 1 built** (`apps/ui1_raw_clip.py`): 10 demo buttons with pass/fail badges, free-text box, top-5 cards (image, class, score, ✅/❌ from labels, title, link to the original image). Thumbnails = shops' own image links (no images hosted by us), upgraded to 437×640 (Amazon) / 640 px (Flipkart); 608 products (8%, mostly sherwani 176 and lehenga 151) have "N/A" links → placeholder (7 of the 50 demo results). `src/make_catalogue.py` → `indexes/catalogue_test.csv` (committed); `search_service` now reads it. `indexes/model_a.index` committed (15 MB). `apps/requirements.txt` with CPU-only torch (resolves on Linux with 0 NVIDIA packages). Checked with Streamlit AppTest: 0 exceptions, badges match labels | D-34. User chose shop links + commit to GitHub |
 | 2026-12-22 | 3 | **10 demo queries approved** (`configs/demo.yaml` → `src/make_demo_queries.py` → `data/demo_queries.json`). Pass (A): lehenga, men's kurta, dulhe ki sherwani, blue saree, printed palazzo. Fail (A): salwar, safed kurta gents, gulabi lehenga, men's mojari for wedding, shaadi ke liye laal saree. 6 women / 4 men, 5 English / 5 Hinglish, easy → hard. Script asserts 5/5 | D-33 |
 | 2026-12-22 | 3 | **Row A done.** `src/evaluate.py` + `configs/evaluate.yaml`: 194 queries in ~3.5 s on CPU → `results/results.csv` + `results/per_query_a.csv` (scores, demo pass, top-5 ids). Model A: P@5 0.480, MRR@10 0.605, NDCG@10 0.473, demo pass 84/194. By type P@5: category 0.600, colour 0.508, craft/occasion 0.280, Hinglish 0.341. **ranx 0.6 cross-check identical** (throwaway venv, not in requirements). Zero at P@5: salwar, patiala salwar, palazzo, chunni, ethnic gown, saree petticoat, punjabi jutti for women; but "palazzo pants" 5/5 | D-32. Not suspiciously high (no leakage signal) |
 | 2026-12-22 | 3 | `src/metrics.py` (Claude wrote it at the user's request): `hits_at_k`, `precision_at_k`, `recall_at_k`, `reciprocal_rank`, `ndcg_at_k` for one query (binary relevance). `tests/test_metrics.py`: hand-worked toy values, the NDCG `min(k, len(relevant))` ideal-list detail, and the capped-recall example (6 tests; 30 total pass) | ranx cross-check next, in evaluate step |
@@ -310,6 +311,13 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 - **Expected limits (predictions to check in Week 5):** CLIP's English BPE tokenizer splits Hindi words into meaningless pieces ("laal" → la + al); ViT-B/32 sees 7 × 7 patches at 224 px, so fine details are hard; occasion is partly invisible and labelled by Qwen (~94% lenient); CLIP is weak at combining conditions (colour + occasion); gentle fine-tuning (lr 1e-5, 5 epochs) to limit forgetting.
 - **Interview angle:** *"How did you choose demo queries without cherry-picking?"* → from the per-query results by a fixed pass rule, balanced by type/language/wear, and fails chosen to be fixable from the training data; predictions written down before training.
 
+### D-34 · UI 1 hosting: shop image links, small committed catalogue + index, CPU-only torch — `Accepted`
+- **Context:** Streamlit Cloud deploys from the public GitHub repo, but IndoFashion images can't go there (research-use licence), and `products.csv` / the index were git-ignored.
+- **Decision (user's choice):** (1) **Thumbnails = the shops' own image links** from the IndoFashion JSON, shown straight from Amazon/Myntra/Flipkart; we host no images. Size codes upgraded for sharper pictures (Amazon `_UL320_` → `_UL640_`, Flipkart `/309/371/` → `/640/640/`). 200-link check: 92% load, 7% are "N/A" in the dataset, 1% dead → placeholder card. (2) **Commit** `indexes/catalogue_test.csv` (id, class, cleaned title, image link; 1.1 MB, text only) and `indexes/model_a.index` (15 MB); move to Hugging Face Hub in Week 5 with model C. (3) `apps/requirements.txt` (Streamlit Cloud reads the file next to the app first): runtime libraries only, with `torch==2.15.0+cpu` from the PyTorch CPU index.
+- **Alternatives:** private Hugging Face copy of the 224 px thumbnails (every image shows, but we'd re-host images and need a token); index on HF Hub now (cleaner git history, more setup).
+- **Trade-offs:** shop links can break over time; 8% placeholders, concentrated in sherwani/lehenga. Fix if needed: privately host just those 608.
+- **Interview angle:** *"How did you deploy without shipping the dataset?"* → precomputed vectors + a text catalogue, images loaded from their original URLs. *"Why a separate requirements file?"* → the default Linux torch wheel pulls ~2.5 GB of CUDA libraries a free CPU server can't use.
+
 <!-- Template for new decisions:
 ### D-xx · Title — `Status`
 - **Context:**
@@ -402,6 +410,13 @@ Check: prints the summary table; writes `results/results.csv` and `results/per_q
 python src/make_demo_queries.py --config configs/demo.yaml   # edit the list in configs/demo.yaml
 ```
 Check: prints PASS/fail per query and `5 pass, 5 fail`.
+
+### Run UI 1 locally
+```bash
+python src/make_catalogue.py --config configs/embed.yaml   # only if the index or products change
+streamlit run apps/ui1_raw_clip.py                         # opens http://localhost:8501
+```
+Check: click "lehenga" → ✅ PASS, 5 of 5 right; click "salwar" → ❌ FAIL.
 
 ### Use the Kaggle CLI (laptop)
 ```bash

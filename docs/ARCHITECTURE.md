@@ -88,9 +88,10 @@ festive_outfit_finder/
 ├── configs/         All settings (no numbers hidden in code)
 ├── kaggle/          GPU jobs, one folder each
 ├── tests/           Automatic checks for the code
+├── apps/            The Streamlit web apps (UI 1, later UI 2)
 ├── tools/           Helpers (label-checking app, macOS fix)
 ├── data/            Generated tables (not in git)
-├── indexes/         Search indexes (not in git)
+├── indexes/         Search index + product table for the app
 └── results/         Scores per model (results.csv, per-query files)
 ```
 
@@ -109,7 +110,10 @@ festive_outfit_finder/
 | 9 | `metrics.py` | Scores one search: Precision@5, MRR, NDCG@10 (and Recall@5 where it fits) |
 | 10 | `evaluate.py` | Scores a model on all 194 searches → `results/` |
 | 11 | `make_demo_queries.py` | Saves the 10 demo searches with model A's pass/fail |
-| *next* | `apps/ui1_raw_clip.py`, `train.py` | UI 1, training |
+| 12 | `make_catalogue.py` | Small product table for the app: class, title, shop image link |
+| *next* | `model.py`, `loss.py`, `train.py` | Mini-CLIP and training (Week 4) |
+
+**`apps/`:** `ui1_raw_clip.py` (plain CLIP demo, Week 3) · `ui2_finetuned_clip.py` (Week 6). Both only call `search_service.py`. Pictures load from the shops' own links, so no images are stored by us.
 
 ---
 

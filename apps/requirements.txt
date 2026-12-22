@@ -1,0 +1,13 @@
+# Streamlit Cloud installs THIS file (it looks next to the app first), not the root one.
+# Only what the apps need at runtime, with the CPU-only torch build: the default Linux
+# torch wheel pulls ~2.5 GB of NVIDIA GPU libraries the free CPU server can't use.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu          # CPU-only build, same version as the root requirements
+torchvision==0.29.1+cpu    # needed by open_clip for image preprocessing
+open-clip-torch==4.3.0     # CLIP model + tokenizer
+faiss-cpu==1.16.1          # the search index
+numpy==2.4.6
+pandas==3.1.2
+pillow==13.0.0
+pyyaml==6.0.5
+streamlit==1.68.0

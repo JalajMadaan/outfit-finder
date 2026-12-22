@@ -26,6 +26,8 @@ data/embeddings/
 *.bin
 *.safetensors
 *.index
+# Exception: model A's index (15 MB) is committed so Streamlit Cloud has it (D-34); move to HF Hub in Week 5
+!indexes/model_a.index
 *.npy
 
 # Outputs

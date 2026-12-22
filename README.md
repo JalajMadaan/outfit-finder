@@ -93,7 +93,7 @@ Targets are comparisons with plain CLIP's score, measured in Week 3, not made-up
 |------|-------------|
 | 1 | Zero-shot notebook: how good is CLIP out of the box? ✅ |
 | 2 | Clean, labelled, leak-free dataset + 194 test searches ✅ |
-| 3 | Search index ✅, scoring code, plain-CLIP scores, **UI 1 live** |
+| 3 | Search index ✅, scoring code ✅, plain-CLIP scores ✅, demo searches ✅, UI 1 built ✅, **UI 1 live** (deploy next) |
 | 4 | Mini-CLIP trained and scored |
 | 5 | Fine-tuned CLIP, experiments, weights on Hugging Face |
 | 6 | Full comparison, photo search, **UI 2 live**, Flat vs HNSW |
@@ -114,6 +114,7 @@ bash tools/fix_macos_openmp.sh          # macOS only: lets torch and faiss run t
 # set dataset_root in configs/data.yaml, then:
 python src/make_sample.py --config configs/data.yaml
 pytest tests/ -v
+streamlit run apps/ui1_raw_clip.py      # UI 1: plain CLIP search, http://localhost:8501
 ```
 
 ## Data

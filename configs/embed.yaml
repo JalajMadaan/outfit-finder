@@ -9,3 +9,4 @@ models:
   a:
     checkpoint: null             # OpenAI weights as-is (zero-shot)
   # c: {checkpoint: <path to fine-tuned weights>}   # added in Week 5
+catalogue: indexes/catalogue_test.csv   # id, class, title, image_url for the app (committed; text only, no images)

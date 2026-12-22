@@ -4,7 +4,7 @@ Why a separate service: the UIs and evaluate.py only call search_text / search_i
 They never touch CLIP or FAISS, the way a shop's website calls a search API.
 Swapping model A for model C (or Flat for HNSW) then changes nothing in the callers.
 
-Flow:  query -> CLIP encoder -> normalise -> FAISS top-k -> ids -> add class + title
+Flow:  query -> CLIP encoder -> normalise -> FAISS top-k -> ids -> add class, title, image link
 
 Run:
   python src/search_service.py --model a --query "pink saree"
@@ -39,7 +39,7 @@ class Searcher:
         self.ids = ids
         self.encode_text = encode_text
         self.encode_image = encode_image
-        self.products = products.fillna({"title_clean": ""}).set_index("id")  # empty titles load as NaN
+        self.products = products.fillna("").set_index("id")  # empty titles/links load as NaN
 
     def search_vectors(self, queries: np.ndarray, k: int) -> list[list[dict]]:
         """Search many query vectors at once (evaluate.py uses this for all 194 queries)."""
@@ -51,7 +51,8 @@ class Searcher:
     def _result(self, row: int, score: float) -> dict:
         pid = self.ids[row]
         info = self.products.loc[pid]
-        return {"id": pid, "score": float(score), "class": info["class"], "title": info["title_clean"]}
+        return {"id": pid, "score": float(score), "class": info["class"],
+                "title": info["title"], "image_url": info["image_url"]}
 
 
 @cache  # load each model once per process; later calls reuse it
@@ -81,8 +82,8 @@ def get_searcher(model: str, config: str = CONFIG) -> Searcher:
     out = ROOT / cfg["out_dir"]
     index = faiss.read_index(str(out / f"model_{model}.index"))
     ids = json.load(open(out / f"model_{model}_ids.json"))
-    products = pd.read_csv(ROOT / data_cfg["products"]["out_csv"])
-    return Searcher(index, ids, encode_text, encode_image, products)
+    catalogue = pd.read_csv(ROOT / cfg["catalogue"])   # committed, so it works on Streamlit Cloud
+    return Searcher(index, ids, encode_text, encode_image, catalogue)
 
 
 def search_text(query: str, model: str = "a", k: int = 5) -> list[dict]:
