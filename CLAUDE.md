@@ -81,8 +81,9 @@ Classes: saree, women kurta, leggings & salwar, palazzo, lehenga, dupatta, blous
 
 Implemented in `src/metrics.py` (by me) and checked against `ranx`. Run by `src/evaluate.py` for each model on `test_queries.jsonl`.
 
-- Recall@5, Precision@5, MRR, NDCG@10 (binary relevance), reported overall and per query type, plus a Hinglish-only Recall@5.
-- Category accuracy: zero-shot prompts `"a photo of a {class}"` over 15 classes + confusion matrix.
+- On the 194 test queries: **Precision@5, MRR, NDCG@10** (binary relevance), reported overall and per query type, plus a Hinglish-only Precision@5. **No Recall@5 here:** every query has 20–500 relevant products, so Recall@5 is capped at 1–25% and says little (D-31).
+- Recall@5 is used only where each query has one right answer: validation epoch selection (caption → its own image) and the Flickr8k forgetting check.
+- Category accuracy: zero-shot prompts `"a photo of a {class}"` over 15 classes + confusion matrix + macro-F1 (per-class precision/recall make sense here).
 - Forgetting check: Flickr8k text→image Recall@5 for A vs C.
 - **Demo pass rule:** a query passes if the top-1 product is relevant AND at least 3 of the top 5 are relevant. Computed from labels, never judged by eye.
 - Output: `results/results.csv` + a markdown table pasted into the README.

@@ -53,6 +53,8 @@ All models are scored on the **same 194 test searches** over **7,500 test produc
 
 Targets are comparisons with plain CLIP's score, measured in Week 3, not made-up numbers.
 
+**Why no Recall@5 on the searches?** Every test search has 20–500 right answers but the shopper sees 5, so Recall@5 could never go above 1–25%. Precision@5 ("how many of the 5 shown are right?") matches what the shopper sees. Recall@5 is used only where each query has one right answer (choosing the best training epoch, the Flickr8k check). F1 is used for garment classification, where precision and recall both make sense.
+
 **Experiments along the way:** does a bigger batch help? More training data (25% / 50% / 100%)? AI-written captions? Exact vs approximate search (Flat vs HNSW): how much speed for how much accuracy?
 
 ## Results so far

@@ -17,6 +17,7 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 
 | Date | Week | What we did | Why / notes |
 |------|------|-------------|-------------|
+| 2026-12-22 | 3 | **Metric plan changed:** checked relevant counts per query (category 500; colour 21–169, median 57; craft/occasion 20–385, median 157) → Recall@5 capped at 1–25%, F1@5 ≈ 2·recall, both uninformative. Headline = Precision@5, MRR, NDCG@10 (+ Hinglish Precision@5). Recall@5 kept for one-answer tasks (epoch selection, Flickr8k); macro-F1 for 15-class classification. CLAUDE.md §5 + README updated | D-31 (user agreed) |
 | 2026-12-22 | 3 | `src/search_service.py`: `search_text`, `search_texts` (batch, for evaluate.py), `search_image`; loads model + index + ids + product info once per model (`functools.cache`); paths resolved from the repo root so it runs from any folder. `tests/test_search_service.py` with a fake encoder (24 tests pass). Found: 3,751 empty cleaned titles load as NaN → filled with "" | D-30 |
 | 2026-12-22 | 3 | Merged `docs/PROJECT_GOALS.md` into the **README** (problem, what we build, models, success criteria, results so far, roadmap, scope) and deleted it: the README is the front page, one fewer doc to keep in sync. Docs now: README (what/why) · ARCHITECTURE (how) · DECISIONS (detailed reasons) | User request |
 | 2026-12-22 | 3 | Rewrote `docs/ARCHITECTURE.md` in plain language (core idea, 6-stage journey, models, where things run, folder map, tools). Added **`docs/PROJECT_GOALS.md`** (problem, what we build, success criteria as comparisons with the Week 3 baseline, learning goals, out of scope, deliverables). README lists the reading order: goals → architecture → decisions | Docs for presenting the project |
@@ -286,6 +287,13 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 - **Testability:** the encoders are passed into `Searcher` as functions, so tests use a 3-product fake index and a fake encoder (no model download).
 - **Alternatives:** a REST API (FastAPI) in front of FAISS, which is more "real" but adds a server and hosting for no gain at this size; calling FAISS directly from the UI mixes the search logic into the page code.
 - **Interview angle:** *"Why normalise the query too?"* → the catalogue vectors are unit length, and the query must be too, or the inner product is no longer cosine (it grows with the query's length; ranking for a single query is unchanged, but scores can't be compared across queries or thresholded). *"How would you scale this?"* → the same interface in front of an ANN index or a vector DB, with the encoder on a GPU server.
+
+### D-31 · Precision@5 / MRR / NDCG@10 for search; Recall@5 only for one-answer tasks — `Accepted`
+- **Context:** the plan listed Recall@5 as a main search metric. Recall@k = relevant found in top k ÷ all relevant. Our 194 queries have 20–500 relevant products each, so even a perfect top 5 scores 5/500 = 1% (category) and at most 25% (the smallest attribute query).
+- **Decision:** on the test queries, report **Precision@5, MRR, NDCG@10** (overall, per type, Hinglish Precision@5). Keep `recall_at_k` in `metrics.py` for tasks with one right answer, where Recall@5 = "was it in the top 5?": validation epoch selection (caption → its own image) and the Flickr8k forgetting check. Use **macro-F1** (plus the confusion matrix) for 15-class garment classification.
+- **Alternatives:** F1@5 (harmonic mean of P@5 and R@5; with recall tiny it is ≈ 2·recall, the same problem); "capped" recall = hits / min(k, |relevant|) (equals Precision@5 for every query we have, so it adds nothing); Recall@100 (measures something the shopper never sees).
+- **Why:** pick metrics from what the user sees and from each metric's best possible value. The shopper sees 5 results; precision matches that, MRR rewards a correct first result, NDCG rewards good order.
+- **Interview angle:** *"Why not recall?"* → it is capped by the number of relevant items; always check a metric's ceiling before comparing models. *"When is recall right?"* → when the relevant set is small (one-to-one retrieval like image↔caption), or in recall-oriented systems (first-stage candidate retrieval before a re-ranker, legal/patent search).
 
 <!-- Template for new decisions:
 ### D-xx · Title — `Status`
