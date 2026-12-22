@@ -17,6 +17,7 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 
 | Date | Week | What we did | Why / notes |
 |------|------|-------------|-------------|
+| 2026-12-22 | 3 | `src/search_service.py`: `search_text`, `search_texts` (batch, for evaluate.py), `search_image`; loads model + index + ids + product info once per model (`functools.cache`); paths resolved from the repo root so it runs from any folder. `tests/test_search_service.py` with a fake encoder (24 tests pass). Found: 3,751 empty cleaned titles load as NaN → filled with "" | D-30 |
 | 2026-12-22 | 3 | Merged `docs/PROJECT_GOALS.md` into the **README** (problem, what we build, models, success criteria, results so far, roadmap, scope) and deleted it: the README is the front page, one fewer doc to keep in sync. Docs now: README (what/why) · ARCHITECTURE (how) · DECISIONS (detailed reasons) | User request |
 | 2026-12-22 | 3 | Rewrote `docs/ARCHITECTURE.md` in plain language (core idea, 6-stage journey, models, where things run, folder map, tools). Added **`docs/PROJECT_GOALS.md`** (problem, what we build, success criteria as comparisons with the Week 3 baseline, learning goals, out of scope, deliverables). README lists the reading order: goals → architecture → decisions | Docs for presenting the project |
 | 2026-12-22 | 3 | Added **`docs/ARCHITECTURE.md`** (big picture: one-picture idea, models A/B/C, pipeline diagram + step table, where things run, folder map, data, tech stack, evaluation, status; Mermaid diagrams render on GitHub). Moved `notebooks/kaggle_prepare_data.ipynb` → `kaggle/prepare_data/prepare_data.ipynb` so all GPU jobs live in `kaggle/`. README points to ARCHITECTURE first; CLAUDE.md asks to keep it in sync | Presentation: DECISIONS = why, ARCHITECTURE = what/how/where |
@@ -279,6 +280,13 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 - **Checks:** `tests/test_embed.py` (self-match, scores = cosine, rejects unnormalised vectors); 21 tests pass. Smoke search: "lehenga", "men's kurta", "dulhe ki sherwani" → 5/5 correct class; "petticoat" 2/5.
 - **Interview angle:** *"Why normalise before IndexFlatIP?"* → inner product of unit vectors = cosine. *"Flat vs ANN?"* → exact and simple at 7.5k; ANN (HNSW/IVF) trades a little recall for big speed at millions. *"Hardest bug?"* → duplicate OpenMP runtimes between two native libraries; diagnosed by isolating imports, fixed by sharing one runtime, verified against brute force.
 
+### D-30 · `search_service.py` = the only way to search — `Accepted`
+- **Decision:** One module with `search_text(query, model, k)`, `search_texts(queries, model, k)` and `search_image(img, model, k)`, each returning `[{id, score, class, title}]`, best first. A `Searcher` holds one model's index, ids, encoders and product table; `get_searcher(model)` builds it once per process (`functools.cache`; the Streamlit apps will add `@st.cache_resource`). Queries are L2-normalised before search, so the score is cosine.
+- **Why:** UIs and `evaluate.py` never touch CLIP or FAISS, the way a website calls a search API. Swapping model A → C or Flat → HNSW changes one place. Loading CLIP takes seconds, while a search takes about 1 ms, so we load once.
+- **Testability:** the encoders are passed into `Searcher` as functions, so tests use a 3-product fake index and a fake encoder (no model download).
+- **Alternatives:** a REST API (FastAPI) in front of FAISS, which is more "real" but adds a server and hosting for no gain at this size; calling FAISS directly from the UI mixes the search logic into the page code.
+- **Interview angle:** *"Why normalise the query too?"* → the catalogue vectors are unit length, and the query must be too, or the inner product is no longer cosine (it grows with the query's length; ranking for a single query is unchanged, but scores can't be compared across queries or thresholded). *"How would you scale this?"* → the same interface in front of an ANN index or a vector DB, with the encoder on a GPU server.
+
 <!-- Template for new decisions:
 ### D-xx · Title — `Status`
 - **Context:**
@@ -352,6 +360,13 @@ python src/embed.py --config configs/embed.yaml --model a \
     --vectors data/embeddings/model_a_test.npy --ids data/embeddings/model_a_test_ids.json
 ```
 Check: prints `index: 7500 vectors x 512 dims`. Vectors come from `outfit-finder-prepared/outputs/embeddings/`.
+
+### Search from the command line
+```bash
+python src/search_service.py --model a --query "pink saree"          # top 5
+python src/search_service.py --model a --query "dulhe ki sherwani" --k 10
+```
+Check: prints rank, score, class, id and title. In code: `from search_service import search_text`.
 
 ### Use the Kaggle CLI (laptop)
 ```bash

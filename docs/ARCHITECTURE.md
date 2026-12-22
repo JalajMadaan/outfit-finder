@@ -104,7 +104,8 @@ festive_outfit_finder/
 | 5 | `captions.py` | Writes training captions (English + Hinglish) |
 | 6 | `make_queries.py` | Writes the 194 test searches |
 | 7 | `embed.py` | Builds the search index |
-| *next* | `search_service.py`, `metrics.py`, `evaluate.py`, `train.py` | Search, scoring, training |
+| 8 | `search_service.py` | The one front door to search: text or photo in, top 5 products out |
+| *next* | `metrics.py`, `evaluate.py`, `train.py` | Scoring, training |
 
 ---
 
