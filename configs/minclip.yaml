@@ -6,3 +6,10 @@ model:
   init_temperature: 0.07               # scale starts at 1/0.07 = 14.3 (CLIP paper)
   max_scale: 100                       # cap, as in CLIP (temperature >= 0.01)
   max_text_tokens: 32                  # our captions are short ("shaadi ke liye laal lehenga")
+
+data:
+  captions_csv: data/captions.csv      # train + val captions only (never test), built in Week 2
+  leaks_csv: data/leaks.csv            # 1,017 train photos that copy test photos: always excluded
+  image_dir: data/images_224           # {id}.jpg at 224 px; on Kaggle: the attached prepared dataset
+  num_workers: 2                       # parallel image loading
+  seed: 42
