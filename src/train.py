@@ -77,6 +77,8 @@ def main() -> None:
     parser.add_argument("--leaks-csv", help="override data.leaks_csv")
     parser.add_argument("--batch-size", type=int, help="override train.batch_size (batch-size experiment)")
     parser.add_argument("--out-dir", help="override train.out_dir")
+    parser.add_argument("--num-workers", type=int, help="override data.num_workers (Kaggle has 4 CPUs)")
+    parser.add_argument("--max-steps", type=int, help="stop each epoch after this many steps (timing trial)")
     parser.add_argument("--smoke", action="store_true", help="laptop test: local images, 1 epoch, batch 16")
     args = parser.parse_args()
 
@@ -89,6 +91,8 @@ def main() -> None:
         train["batch_size"] = args.batch_size
     if args.out_dir:
         train["out_dir"] = args.out_dir
+    if args.num_workers is not None:
+        data["num_workers"] = args.num_workers
     if args.smoke:
         train.update(epochs=1, batch_size=16)
         data["num_workers"] = 0
@@ -109,14 +113,15 @@ def main() -> None:
     val_loader = DataLoader(val_set, batch_size=256, num_workers=data["num_workers"], collate_fn=collate)
 
     optimizer = make_optimizer(model, train)
-    total_steps = train["epochs"] * len(train_loader)
+    steps_per_epoch = min(len(train_loader), args.max_steps or len(train_loader))
+    total_steps = train["epochs"] * steps_per_epoch
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, warmup_cosine(total_steps, train["warmup_frac"]))
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp)   # keeps tiny 16-bit gradients from becoming 0
 
     out = ROOT / train["out_dir"]
     out.mkdir(parents=True, exist_ok=True)
     print(f"{len(train_set)} train / {len(val_set)} val photos | batch {train['batch_size']} | "
-          f"{len(train_loader)} steps/epoch | {device} | start loss should be ~log(batch) = "
+          f"{steps_per_epoch} steps/epoch | {device} | start loss should be ~log(batch) = "
           f"{math.log(train['batch_size']):.2f}", flush=True)
 
     history, best = [], -1.0
@@ -137,12 +142,17 @@ def main() -> None:
             scheduler.step()                                        #    and adjust the learning rate
 
             losses.append(loss.item())
-            if step % 50 == 0 or step == len(train_loader):
-                print(f"  epoch {epoch} step {step}/{len(train_loader)} loss {np.mean(losses[-50:]):.3f}", flush=True)
+            if step % 50 == 0 or step == steps_per_epoch:
+                print(f"  epoch {epoch} step {step}/{steps_per_epoch} loss {np.mean(losses[-50:]):.3f} "
+                      f"| {(time.time() - start) / step:.2f} s/step", flush=True)
+            if step == steps_per_epoch:
+                break
 
+        val_start = time.time()
         r5 = recall_at_5(model, val_loader, device)
         row = {"epoch": epoch, "train_loss": round(float(np.mean(losses)), 4), "val_recall@5": round(r5, 4),
-               "scale": round(model.scale().item(), 2), "minutes": round((time.time() - start) / 60, 1)}
+               "scale": round(model.scale().item(), 2), "minutes": round((time.time() - start) / 60, 1),
+               "val_minutes": round((time.time() - val_start) / 60, 1)}
         history.append(row)
         pd.DataFrame(history).to_csv(out / "history.csv", index=False)
         if r5 > best:                                               # keep only the best epoch

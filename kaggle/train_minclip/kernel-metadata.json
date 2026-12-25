@@ -1,0 +1,16 @@
+{
+  "id": "jalajkumar007/outfit-finder-train-minclip",
+  "title": "outfit-finder train minclip",
+  "code_file": "train_minclip.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "jalajkumar007/outfit-finder-prepared",
+    "jalajkumar007/outfit-finder-labels"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}
