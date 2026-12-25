@@ -20,7 +20,7 @@ CAPTIONS = pd.DataFrame({
     "split":   ["train"] * 5 + ["val"] * 2,
     "caption": ["a saree", "a red saree", "laal saree", "a kurta", "a leaked photo",
                 "a lehenga", "shaadi ke liye lehenga"],
-    "source":  ["template"] * 7,
+    "source":  ["template"] * 6 + ["title"],
 })
 
 
@@ -60,7 +60,7 @@ def test_refuses_to_run_if_a_test_photo_is_in_the_captions(root):
 def test_val_caption_is_fixed_and_train_caption_varies(root):
     to_tensor = lambda img: torch.zeros(3, 4, 4)
     val = CaptionPairs(load_captions(CFG, "val", root, smoke=True), root / "images", to_tensor, fixed_caption=True)
-    assert len({val[0][1] for _ in range(20)}) == 1
+    assert {val[0][1] for _ in range(20)} == {"shaadi ke liye lehenga"}   # the title is preferred
     train = CaptionPairs(load_captions(CFG, "train", root, smoke=True), root / "images", to_tensor, fixed_caption=False)
     assert {train[0][1] for _ in range(50)} == {"a saree", "a red saree", "laal saree"}
 

@@ -4,7 +4,8 @@ Each training photo has 4-5 captions (template, title, Qwen attributes, Hinglish
   - train: every time a photo is loaded, pick ONE caption at random, so each epoch
     sees different wording for the same photo (cheap data augmentation).
   - val:   one FIXED caption per photo, so the validation score is comparable
-    between epochs.
+    between epochs. It is the product's title when there is one: a template like
+    "a lehenga" fits ~200 val photos equally, so "find your own photo" would be luck.
 
 Data rule 1 (no leakage) is enforced here too: leaked train photos are dropped and
 the code refuses to run if any test photo shows up.
@@ -29,8 +30,10 @@ class CaptionPairs(Dataset):
         self.image_dir = Path(image_dir)
         self.preprocess = preprocess
         self.fixed_caption = fixed_caption
+        titles = captions[captions["source"] == "title"].groupby("id")["caption"].first().to_dict()
         rng = random.Random(seed)
-        self.fixed = {i: rng.choice(caps) for i, caps in self.by_id.items()}   # used for val
+        # val: the title (specific to this product) if it has one, else a random caption
+        self.fixed = {i: titles.get(i) or rng.choice(caps) for i, caps in self.by_id.items()}
 
     def __len__(self) -> int:
         return len(self.ids)

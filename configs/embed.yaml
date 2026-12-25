@@ -8,5 +8,9 @@ num_workers: 2
 models:
   a:
     checkpoint: null             # OpenAI weights as-is (zero-shot)
+  b:
+    type: minclip                # our Mini-CLIP (Week 4)
+    config: configs/minclip.yaml
+    checkpoint: checkpoints/minclip_best.pt   # from train.py (downloaded from Kaggle)
   # c: {checkpoint: <path to fine-tuned weights>}   # added in Week 5
 catalogue: indexes/catalogue_test.csv   # id, class, title, image_url for the app (committed; text only, no images)

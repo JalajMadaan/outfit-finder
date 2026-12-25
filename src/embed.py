@@ -72,6 +72,24 @@ def embed_images(model, preprocess, paths: list[Path], batch_size: int, num_work
     return np.concatenate(chunks).astype("float32")
 
 
+def load_image_model(model_cfg: dict, data_cfg: dict, device: str):
+    """Image encoder + preprocessing for one model entry in configs/embed.yaml.
+
+    type clip (default): OpenAI CLIP, optionally fine-tuned (model A, later C).
+    type minclip: our Mini-CLIP (model B), weights from train.py.
+    """
+    if model_cfg.get("type") == "minclip":
+        from model import build_minclip
+
+        mcfg = yaml.safe_load(open(model_cfg["config"]))["model"]
+        model, preprocess, _ = build_minclip(mcfg, pretrained=False)   # weights come from the checkpoint
+        model.load_state_dict(torch.load(model_cfg["checkpoint"], map_location="cpu"))
+        return model.to(device).eval(), preprocess
+    model, preprocess, _ = load_clip(data_cfg["clip"]["model"], data_cfg["clip"]["pretrained"],
+                                     model_cfg.get("checkpoint"), device)
+    return model, preprocess
+
+
 def build_index(vectors: np.ndarray):
     """Exact inner-product index. Checks the vectors are unit length, or IP would not be cosine."""
     import faiss
@@ -91,6 +109,10 @@ def main() -> None:
     parser.add_argument("--model", required=True, help="key in config models, e.g. a or c")
     parser.add_argument("--vectors", help="precomputed .npy (skip embedding)")
     parser.add_argument("--ids", help="json list of ids matching --vectors rows")
+    parser.add_argument("--checkpoint", help="override the model's checkpoint path (e.g. on Kaggle)")
+    parser.add_argument("--products", help="override products.csv path")
+    parser.add_argument("--image-dir", help="override the resized-image folder")
+    parser.add_argument("--out-dir", help="override out_dir")
     args = parser.parse_args()
 
     cfg = yaml.safe_load(open(args.config))
@@ -100,18 +122,20 @@ def main() -> None:
         vectors = np.load(args.vectors).astype("float32")
         ids = json.load(open(args.ids))
     else:
-        products = pd.read_csv(data_cfg["products"]["out_csv"])
+        products = pd.read_csv(args.products or data_cfg["products"]["out_csv"])
         ids = products.loc[products["split"] == cfg["split"], "id"].tolist()
-        paths = [Path(data_cfg["resize"]["out_dir"]) / f"{i}.jpg" for i in ids]
+        paths = [Path(args.image_dir or data_cfg["resize"]["out_dir"]) / f"{i}.jpg" for i in ids]
         device = pick_device()
-        model, preprocess, _ = load_clip(data_cfg["clip"]["model"], data_cfg["clip"]["pretrained"],
-                                         cfg["models"][args.model]["checkpoint"], device)
+        model_cfg = dict(cfg["models"][args.model])
+        if args.checkpoint:
+            model_cfg["checkpoint"] = args.checkpoint
+        model, preprocess = load_image_model(model_cfg, data_cfg, device)
         print(f"embedding {len(paths)} {cfg['split']} images with model {args.model} on {device}")
         vectors = embed_images(model, preprocess, paths, cfg["batch_size"], cfg["num_workers"], device)
     assert len(vectors) == len(ids) == len(set(ids)), "one unique id per vector"
 
     index = build_index(vectors)
-    out = Path(cfg["out_dir"])
+    out = Path(args.out_dir or cfg["out_dir"])
     out.mkdir(parents=True, exist_ok=True)
     faiss.write_index(index, str(out / f"model_{args.model}.index"))
     json.dump(ids, open(out / f"model_{args.model}_ids.json", "w"))
