@@ -1,0 +1,8 @@
+# Mini-CLIP (model B), Week 4. Built from two separately pretrained encoders.
+model:
+  image_encoder: resnet50              # timm name; ImageNet weights, 2048-d output
+  text_encoder: distilbert-base-uncased  # Hugging Face name; 768-d output, English
+  embed_dim: 256                       # shared space both sides are projected into
+  init_temperature: 0.07               # scale starts at 1/0.07 = 14.3 (CLIP paper)
+  max_scale: 100                       # cap, as in CLIP (temperature >= 0.01)
+  max_text_tokens: 32                  # our captions are short ("shaadi ke liye laal lehenga")

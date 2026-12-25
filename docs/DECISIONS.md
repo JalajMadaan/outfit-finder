@@ -17,6 +17,7 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 
 | Date | Week | What we did | Why / notes |
 |------|------|-------------|-------------|
+| 2026-12-25 | 4 | `src/model.py` (Mini-CLIP) + `configs/minclip.yaml` + `tests/test_model.py` (3 tests; 38 total pass). timm + transformers pinned. Params: ResNet-50 23.5 M, DistilBERT 66.4 M, projection heads 0.72 M, total 90.6 M. Real smoke test on 4 sample photos: vectors (4, 256), scale 14.29, untrained similarities ≈ 0, loss 1.359 ≈ log 4. DistilBERT splits "dhoti" into dh + ##ot + ##i. Load report lists unused masked-LM head weights (expected) | D-35. Next: data loading |
 | 2026-12-25 | 4 | `src/loss.py`: symmetric contrastive (InfoNCE) loss (Claude wrote it at the user's request, explained line by line). `tests/test_loss.py` (5 tests: untrained → log B, perfect → ~0, wrong pairs > log B, symmetric, gradients reach the temperature too); 35 tests pass. Random 128-batch gives 5.16 vs log 128 = 4.85 (random vectors add a little noise) | Next: model.py |
 | 2026-12-25 | 4 | Dataset terms discussed again. User wants a public repo and a public app that shows an image for every result, without images in GitHub. Plan offered (not yet done): the 608 products without shop links come from a **private Hugging Face dataset**, read by the app with a read-only token in Streamlit secrets; the rest keep the shop links; add a credit line; email the authors. Alternatives: private repo, remove the catalogue from history. **Postponed by user** to start Week 4 | Revisit at the end of Week 4 / HF setup in Week 5 |
 | 2026-12-22 | 3 | **OPEN: dataset terms review.** IndoFashion access-form terms: research only, non-commercial, no third-party sharing, "should not be made publicly available in any case"; image copyright belongs to the shops. Public items to revisit: `indexes/catalogue_test.csv` (titles + image links), the public UI 1, `indexes/model_a.index`. Options discussed: private app, remove catalogue from repo/history, ask the authors, real photos only when run locally. Decision postponed to next session (user) | To decide before Week 4 work |
@@ -322,6 +323,12 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 - **Trade-offs:** shop links can break over time; 8% placeholders, concentrated in sherwani/lehenga. Fix if needed: privately host just those 608.
 - **Interview angle:** *"How did you deploy without shipping the dataset?"* → precomputed vectors + a text catalogue, images loaded from their original URLs. *"Why a separate requirements file?"* → the default Linux torch wheel pulls ~2.5 GB of CUDA libraries a free CPU server can't use.
 
+### D-35 · Mini-CLIP design details — `Accepted`
+- **Decision:** `MiniCLIP` = timm `resnet50` (ImageNet weights, classifier removed with `num_classes=0` → 2048-d) + Hugging Face `distilbert-base-uncased` (768-d), each followed by one `nn.Linear` projection head to 256-d, then L2-normalised. Caption summary = the **[CLS] token** (first position) of DistilBERT's last layer. Learnable scale stored as `log_scale` (init log(1/0.07)), used as `exp(log_scale).clamp(max=100)`. Each encoder gets its own preprocessing: timm's ResNet-50 transform (resize + centre crop + ImageNet normalisation) and DistilBERT's tokenizer (max 32 tokens). `pretrained=False` option builds random weights for fast tests.
+- **Alternatives:** mean pooling over all tokens (often a bit better for sentence vectors; slightly more code); a 2-layer MLP projection head (more capacity, more to explain); freezing the encoders and training only the heads (faster, less accurate; may try as a comparison).
+- **Why:** simplest version that is still a real CLIP: two towers, shared space, contrastive loss, learnable temperature. Matches the plan (CLAUDE.md §3).
+- **Interview angle:** *"What is a projection head for?"* → the encoders speak different "languages" (2048-d image features, 768-d text features); the heads translate both into one shared space. *"Why [CLS]?"* → BERT-style models are trained to put a sentence summary there; simple and standard. *"Why does a hand-built CLIP lose to OpenAI CLIP?"* → its encoders were never trained together, and we have ~29k pairs vs CLIP's 400 M.
+
 <!-- Template for new decisions:
 ### D-xx · Title — `Status`
 - **Context:**
@@ -349,7 +356,9 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 | Kaggle CLI 2.2.5 | Talk to Kaggle from the terminal | Check runs, fetch outputs, push notebooks without the web UI (D-21) | Mac | Installed; token in `.env` |
 | Kaggle Notebooks | Free GPU (T4/P100) | Training + bulk embedding (D-03) | Cloud | In use (user `jalajkumar007`, phone verified) |
 | Hugging Face Hub | Stores model weights | Not in git (D-09) | Cloud | Pending account |
-| Streamlit Community Cloud | Hosts the two apps | Free Python app hosting (D-08) | Cloud | Pending account |
+| Streamlit Community Cloud | Hosts the two apps | Free Python app hosting (D-08) | Cloud | In use: UI 1 at outfit-finder-ui1.streamlit.app (D-34) |
+| timm 1.0.32 | Library of pretrained image models | ResNet-50 (ImageNet) image encoder for Mini-CLIP + its matching preprocessing (D-35) | Mac + Kaggle | Installed (came with open_clip; now pinned) |
+| transformers 5.27.1 | Hugging Face library of pretrained text/vision models | DistilBERT text encoder + tokenizer for Mini-CLIP (D-35); Qwen labelling on Kaggle | Mac + Kaggle | Installed |
 | Weights & Biases | Training charts | Optional tracking | Cloud | Optional |
 
 ### Datasets (links checked 2026-12-15)
