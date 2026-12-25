@@ -152,12 +152,12 @@ Update the checkboxes as we go so Claude Code knows where we are.
 - [x] **Week 1** — Understand CLIP; accounts; repo; zero-shot notebook; request IndoFashion access (repo: https://github.com/JalajMadaan/outfit-finder)
 - [x] **Week 2** — Dataset: download subset, resize, dedupe, captions, attributes, Hinglish queries, 60 category queries (done 2026-12-19; also 93 attribute + 41 Hinglish test queries → 194 total)
 - [x] **Week 3** — `embed.py`, FAISS, `metrics.py`, 90 more test queries, row A, pick demo queries, **UI 1 deployed** (done 2026-12-22: https://outfit-finder-ui1.streamlit.app)
-- [ ] **Week 4** — Mini-CLIP (`model.py`, `loss.py`, `train.py --mode minclip`), row B, batch-size experiment
+- [x] **Week 4** — Mini-CLIP (`model.py`, `loss.py`, `train.py --mode minclip`), row B, batch-size experiment (done 2026-12-25: B P@5 0.718 vs A 0.480; batch 128 > 32 slightly)
 - [ ] **Week 5** — Fine-tune (row C), data-size experiment (25/50/100%), forgetting check, upload to HF Hub
 - [ ] **Week 6** — Re-pool labels, confusion matrices, photo search, **UI 2 deployed**, FAISS Flat vs HNSW
 - [ ] **Week 7** — "Photo + change" baseline + small auto-built test, README, interview prep
 
-Current week: **4**
+Current week: **5**
 
 **Where the data lives (Kaggle, private):** `jalajkumar007/outfit-finder-prepared` (224 px images, products.csv, leaks.csv, model A embeddings) and `jalajkumar007/outfit-finder-labels` (attributes_test.csv, attributes_train.csv, captions.csv, test_queries.jsonl). Locally: `data/` (git-ignored except test_queries.jsonl). Kaggle CLI token in `.env`.
 

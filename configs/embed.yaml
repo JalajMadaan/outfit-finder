@@ -12,5 +12,9 @@ models:
     type: minclip                # our Mini-CLIP (Week 4)
     config: configs/minclip.yaml
     checkpoint: checkpoints/minclip_best.pt   # from train.py (downloaded from Kaggle)
+  b32:
+    type: minclip                # batch-size experiment: same as b but batch 32 (D-40)
+    config: configs/minclip.yaml
+    checkpoint: checkpoints/minclip_b32_best.pt
   # c: {checkpoint: <path to fine-tuned weights>}   # added in Week 5
 catalogue: indexes/catalogue_test.csv   # id, class, title, image_url for the app (committed; text only, no images)

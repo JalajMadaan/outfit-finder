@@ -3,7 +3,7 @@
 Text-and-photo search for Indian ethnic wear (sarees, lehengas, kurtas, sherwanis…), built on CLIP.
 Type *"shaadi ke liye laal lehenga"* or upload an outfit photo → see the 5 best-matching products.
 
-**Status:** Week 3 of 7 done; next: Week 4 (Mini-CLIP). **Try UI 1 (plain CLIP): https://outfit-finder-ui1.streamlit.app**
+**Status:** Weeks 1–4 done; next: Week 5 (fine-tune CLIP). **Try UI 1 (plain CLIP): https://outfit-finder-ui1.streamlit.app**
 **How it works:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (plain words + diagrams) · **Why each choice:** [docs/DECISIONS.md](docs/DECISIONS.md)
 
 ---
@@ -73,6 +73,8 @@ Targets are comparisons with plain CLIP's score, measured in Week 3, not made-up
 | Hinglish | 41 | 0.341 / 0.469 / 0.354 / 24% | **0.722 / 0.792 / 0.685 / 66%** |
 
   Plain CLIP knows "lehenga" and "dupatta" but fails "salwar", "palazzo", "chunni" and "saree petticoat" (0/5), and is weakest on craft/occasion and Hinglish. The wording matters: "palazzo" scores 0/5, "palazzo pants" 5/5. Scores computed by `src/evaluate.py`, cross-checked with `ranx` (identical).
+
+  **Batch-size experiment (Mini-CLIP):** batch 128 vs 32 → P@5 0.718 vs 0.691; the drop is on colour, craft/occasion and Hinglish (similar-looking products), garment type unchanged. Small and borderline (95% interval of the gap [0.000, 0.054], one run each), but in the expected direction: more negatives per step help separate similar items.
 
   **Why the small hand-built model B beats CLIP here (checked, not leakage):** no test photo or near-copy is in training; B also wins on the 163 searches that never appear as a training caption (0.70 vs 0.47). B is a *specialist*: it learned these 15 garment types, our caption style and our Hinglish phrasing from 29k shop photos, while CLIP is a generalist. Caveats: colour/occasion answers come from the same Qwen labels B trained on (shared label bias), and B knows nothing outside this catalogue ("a dog" returns mojaris). Week 5's fine-tuned CLIP (C) should combine both.
 - **Demo searches (10):** model A passes lehenga, men's kurta, dulhe ki sherwani, blue saree, printed palazzo, and fails salwar, safed kurta gents, gulabi lehenga, men's mojari for wedding, shaadi ke liye laal saree. Each fail is paired with a pass, and every fail's words appear in the training captions, so fine-tuning has a fair chance to fix it. **Model B** fixes 4 of A's 5 fails (safed kurta gents, gulabi lehenga, men's mojari for wedding, shaadi ke liye laal saree) but breaks 2 of A's passes (blue saree 0.6, printed palazzo 0.4); salwar still fails (0.6, top-1 wrong).

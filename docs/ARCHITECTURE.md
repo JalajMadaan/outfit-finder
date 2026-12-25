@@ -43,7 +43,7 @@ flowchart LR
 | **2. Prepare data** | Take 45,000 products from the IndoFashion dataset, balance them (2,000 per garment type), clean messy titles, shrink images to 224 px, and **remove 1,017 training photos that were copies of test photos** | Kaggle (free GPU) | ✅ |
 | **3. Label & describe** | A second AI (**Qwen**, which can look at images) labels every photo's colour, decoration and occasion (~90% accurate when checked). From that we write **162,000 captions** like *"a maroon zari work saree for a wedding"* and *"shaadi ke liye laal saree"*. We also write **194 test searches** with known right answers | Kaggle + laptop | ✅ |
 | **4. Search & measure** | Put all 7,500 test photos into the search index, then score how often each search returns correct products | Laptop | ✅ |
-| **5. Train** | Build a small CLIP from scratch (model B) to learn how it works inside, then fine-tune the real CLIP on our captions (model C) | Kaggle (GPU) | ⏭ |
+| **5. Train** | Build a small CLIP from scratch (model B) to learn how it works inside, then fine-tune the real CLIP on our captions (model C) | Kaggle (GPU) | 🔄 Model B done (beats plain CLIP on our searches); model C in Week 5 |
 | **6. Show** | App 1: plain CLIP. App 2: plain vs fine-tuned side by side, plus "search by photo" | Streamlit Cloud | 🔄 App 1 live, App 2 in Week 6 |
 
 ---
@@ -115,7 +115,7 @@ festive_outfit_finder/
 | 14 | `model.py` | Mini-CLIP: ResNet-50 (photos) + DistilBERT (captions), each mapped into one shared 256-d space |
 | 15 | `dataset.py` | Feeds training: each photo with one of its captions (a different one each time), leaks removed |
 | 16 | `train.py` | Training: photos + captions → loss → update, checks validation Recall@5 each epoch, keeps the best |
-| *next* | Kaggle run → model B scores | Week 4 |
+| *next* | Fine-tune CLIP (model C) | Week 5 |
 
 **`apps/`:** `ui1_raw_clip.py` (plain CLIP demo, Week 3) · `ui2_finetuned_clip.py` (Week 6). Both only call `search_service.py`. Pictures load from the shops' own links, so no images are stored by us.
 
