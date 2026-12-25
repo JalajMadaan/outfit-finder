@@ -57,27 +57,44 @@ class Searcher:
 
 @cache  # load each model once per process; later calls reuse it
 def get_searcher(model: str, config: str = CONFIG) -> Searcher:
-    """Load the CLIP encoders, FAISS index, ids and product info for one model (a, c, ...)."""
+    """Load the encoders, FAISS index, ids and product info for one model (a, b, c)."""
     import json
 
     import faiss
     import torch
 
-    from embed import load_clip
-
     cfg = yaml.safe_load(open(ROOT / config))
     data_cfg = yaml.safe_load(open(ROOT / cfg["data_config"]))
-    clip, preprocess, tokenizer = load_clip(data_cfg["clip"]["model"], data_cfg["clip"]["pretrained"],
-                                            cfg["models"][model]["checkpoint"], device="cpu")
+    model_cfg = cfg["models"][model]
+
+    if model_cfg.get("type") == "minclip":                    # model B: our Mini-CLIP
+        from model import build_minclip
+
+        mcfg = yaml.safe_load(open(ROOT / model_cfg["config"]))["model"]
+        net, preprocess, hf_tokenizer = build_minclip(mcfg, pretrained=False)
+        net.load_state_dict(torch.load(ROOT / model_cfg["checkpoint"], map_location="cpu"))
+        net.eval()
+
+        def tokenize(texts):
+            t = hf_tokenizer(texts, padding=True, truncation=True,
+                             max_length=mcfg["max_text_tokens"], return_tensors="pt")
+            return t["input_ids"], t["attention_mask"]
+        text_fn = lambda texts: net.encode_text(*tokenize(texts))
+    else:                                                     # models A / C: OpenAI CLIP
+        from embed import load_clip
+
+        net, preprocess, clip_tokenizer = load_clip(data_cfg["clip"]["model"], data_cfg["clip"]["pretrained"],
+                                                    model_cfg.get("checkpoint"), device="cpu")
+        text_fn = lambda texts: net.encode_text(clip_tokenizer(texts))
 
     @torch.no_grad()
     def encode_text(texts: list[str]) -> np.ndarray:
-        return clip.encode_text(tokenizer(texts)).float().numpy()
+        return text_fn(texts).float().numpy()
 
     @torch.no_grad()
     def encode_image(images: list[Image.Image]) -> np.ndarray:
         batch = torch.stack([preprocess(img.convert("RGB")) for img in images])
-        return clip.encode_image(batch).float().numpy()
+        return net.encode_image(batch).float().numpy()
 
     out = ROOT / cfg["out_dir"]
     index = faiss.read_index(str(out / f"model_{model}.index"))
