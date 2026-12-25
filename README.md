@@ -62,18 +62,20 @@ Targets are comparisons with plain CLIP's score, measured in Week 3, not made-up
 - **Zero-shot (50 val images):** plain CLIP names the garment correctly 46% of the time first try, and 82% within its top 5 guesses (random: 7%).
 - **Data pipeline (Week 2):** 28,983 clean training products, 1,017 near-copies of test photos removed, 162k captions, 194 test searches.
 - **Search:** model A's index of 7,500 products is built; a search takes under 1 ms.
-- **Model A (plain CLIP) on the 194 test searches**, the baseline to beat:
+- **Models A (plain CLIP) and B (Mini-CLIP, built and trained by us) on the 194 test searches** (Precision@5 / MRR@10 / NDCG@10 / demo pass):
 
-| Searches | # | Precision@5 | MRR@10 | NDCG@10 | Demo pass |
-|---|---|---|---|---|---|
-| All | 194 | 0.480 | 0.605 | 0.473 | 43% |
-| Category | 78 | 0.600 | 0.699 | 0.591 | 59% |
-| Colour | 61 | 0.508 | 0.657 | 0.497 | 44% |
-| Craft / occasion | 55 | 0.280 | 0.414 | 0.279 | 20% |
-| Hinglish | 41 | 0.341 | 0.469 | 0.354 | 24% |
+| Searches | # | A: plain CLIP | B: Mini-CLIP |
+|---|---|---|---|
+| All | 194 | 0.480 / 0.605 / 0.473 / 43% | **0.718 / 0.798 / 0.699 / 66%** |
+| Category | 78 | 0.600 / 0.699 / 0.591 / 59% | **0.862 / 0.917 / 0.850 / 87%** |
+| Colour | 61 | 0.508 / 0.657 / 0.497 / 44% | **0.754 / 0.829 / 0.721 / 67%** |
+| Craft / occasion | 55 | 0.280 / 0.414 / 0.279 / 20% | **0.473 / 0.596 / 0.459 / 33%** |
+| Hinglish | 41 | 0.341 / 0.469 / 0.354 / 24% | **0.722 / 0.792 / 0.685 / 66%** |
 
   Plain CLIP knows "lehenga" and "dupatta" but fails "salwar", "palazzo", "chunni" and "saree petticoat" (0/5), and is weakest on craft/occasion and Hinglish. The wording matters: "palazzo" scores 0/5, "palazzo pants" 5/5. Scores computed by `src/evaluate.py`, cross-checked with `ranx` (identical).
-- **Demo searches (10):** model A passes lehenga, men's kurta, dulhe ki sherwani, blue saree, printed palazzo, and fails salwar, safed kurta gents, gulabi lehenga, men's mojari for wedding, shaadi ke liye laal saree. Each fail is paired with a pass, and every fail's words appear in the training captions, so fine-tuning has a fair chance to fix it.
+
+  **Why the small hand-built model B beats CLIP here (checked, not leakage):** no test photo or near-copy is in training; B also wins on the 163 searches that never appear as a training caption (0.70 vs 0.47). B is a *specialist*: it learned these 15 garment types, our caption style and our Hinglish phrasing from 29k shop photos, while CLIP is a generalist. Caveats: colour/occasion answers come from the same Qwen labels B trained on (shared label bias), and B knows nothing outside this catalogue ("a dog" returns mojaris). Week 5's fine-tuned CLIP (C) should combine both.
+- **Demo searches (10):** model A passes lehenga, men's kurta, dulhe ki sherwani, blue saree, printed palazzo, and fails salwar, safed kurta gents, gulabi lehenga, men's mojari for wedding, shaadi ke liye laal saree. Each fail is paired with a pass, and every fail's words appear in the training captions, so fine-tuning has a fair chance to fix it. **Model B** fixes 4 of A's 5 fails (safed kurta gents, gulabi lehenga, men's mojari for wedding, shaadi ke liye laal saree) but breaks 2 of A's passes (blue saree 0.6, printed palazzo 0.4); salwar still fails (0.6, top-1 wrong).
 
 ## Data pipeline (Week 2)
 

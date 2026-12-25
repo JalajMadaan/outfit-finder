@@ -17,6 +17,7 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 
 | Date | Week | What we did | Why / notes |
 |------|------|-------------|-------------|
+| 2026-12-25 | 4 | **Row B done.** Full run (`outfit-finder-train-minclip` v3): 5 epochs in 18 min on a T4 (0.65 s/step after epoch 1), loss 3.55 → 2.16, val Recall@5 (title captions) 3.6% → 6.97% → 8.96% → 9.33% → **9.65%** (still rising), scale 13.65 → 15.03; best = epoch 5. Kaggle index step failed (`faiss` not installed there) → built locally instead: `resize_images.py --split test` (7,500 images, 10 s) + `embed.py --model b` on the Mac's GPU (MPS, 47 s). **Model B on 194 searches: P@5 0.718 / MRR 0.798 / NDCG@10 0.699 / demo pass 66%** vs A 0.480 / 0.605 / 0.473 / 43%. Hinglish P@5 0.341 → 0.722. **Suspicion check:** 0 test ids and 0 leaked ids in training captions; 31/194 queries appear word-for-word as training captions, but B still wins on the other 163 (0.696 vs 0.470). Demo: B fixes 4 of A's 5 fails, breaks blue saree + printed palazzo. Out-of-domain: "a dog" → mojaris/jackets (B only knows this catalogue) | D-39 |
 | 2026-12-25 | 4 | **Kaggle timing trial** (`outfit-finder-train-minclip` v2, 13 min; v1 failed in 1 min: notebook lacked a kernelspec). 5 × 100 steps, batch 128, T4: loss 4.47 → 2.50, val Recall@5 1.2% → 3.0% (random 0.07%), scale 14.3 → 13.9; 2.4 s/step in epoch 1 (cold disk reads) → 0.73 s/step once images are cached; validation 0.6 min. Full run estimate ≈ 25 min. **Found:** 70% of fixed val captions were generic templates ("a lehenga" shared by 203 photos) → Recall@5 mostly luck. **Fix:** val caption = the product title when present (86% of val photos); now 5,314 distinct val captions. `embed.py` can build model B's index (`type: minclip`, path overrides for Kaggle). Full run notebook: train + model B test index in one session | D-38 |
 | 2026-12-25 | 4 | `src/train.py` (Claude wrote it at the user's request, explained with interview Q&A): AdamW with two learning rates (encoders 1e-5, new heads + scale 1e-3), weight decay 0.1, warmup 10% + cosine, fp16 autocast + GradScaler on GPU, drop_last, val text→image Recall@5 each epoch, keep best checkpoint, `history.csv`. `--smoke` laptop test: runs end to end (96 photos, 6 steps, 25 s; val R@5 0.05 = random, as expected). **Overfit-one-batch check:** loss 3.03 → 1.40 in 25 steps; floor ≈ 1.35–1.40 because 7 of the 16 captions were the identical "a photo of a saree" (false negatives). `tests/test_train.py` (schedule); 44 tests pass | D-37. Next: Kaggle timing trial, then full run |
 | 2026-12-25 | 4 | `src/dataset.py`: `CaptionPairs` (train: random caption per load; val: one fixed caption per photo, seed 42), `TokenizeBatch` (pads to the longest caption in the batch), `load_captions` (drops leaks, refuses test ids, fails if images are missing unless smoke mode). `configs/minclip.yaml` data section. `tests/test_dataset.py` (5 tests; 43 total pass). Laptop smoke: 96 train photos / 480 captions; batch (16, 3, 224, 224) + tokens (16, 32); loss 2.90 vs log 16 = 2.77; forward + backward 2.1 s per 16 photos on CPU (→ GPU needed for 29k × epochs). Checked random caption choice: 5 captions ≈ 20% each over 1,000 loads | D-36. Next: train.py (user writes the loop) |
@@ -351,6 +352,13 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 - **Trade-off:** titles are the "shop wording", so validation measures specific-product matching, not Hinglish/attribute phrasing (val has no Qwen or Hinglish captions). The test queries (Precision@5 etc.) cover those.
 - **Interview angle:** *"Your validation score looked low. What did you do?"* → checked the data before the model: the metric assumed one right answer but the captions had hundreds. Fix the measurement first, then judge the model.
 
+### D-39 · Reading row B: a specialist beats a generalist on its own turf — `Accepted`
+- **Result:** our hand-built Mini-CLIP (B) beats OpenAI CLIP (A) on the 194 test searches (P@5 0.718 vs 0.480), the opposite of the prediction in Week 4's plan.
+- **Checked before believing it:** no test photo or near-copy (> 0.98) in training (asserted in the loader); 31 queries match a training caption word-for-word, but B also wins on the remaining 163 (0.696 vs 0.470), so it isn't memorising query strings.
+- **Why it happens:** the test catalogue is the same domain as training (Indian shop photos, 15 garment types, short product-style text). B learned exactly these classes, our caption templates and our Hinglish patterns; CLIP never saw them ("salwar", "gulabi"). Domain match outweighs 400 M generic pairs here.
+- **Honest caveats:** (1) colour/occasion relevance comes from the same Qwen labels B trained on (shared label bias, D-25), so part of B's colour/occasion gain may be learning Qwen's habits; (2) the Hinglish captions and Hinglish queries were built with the same word maps; (3) B knows nothing outside this catalogue ("a dog" → mojaris), whereas CLIP is general. The Week 5 forgetting check (Flickr8k) can show this for B too.
+- **Interview angle:** *"Why did a 90 M-parameter model trained on 29k pairs beat CLIP?"* → in-domain specialist vs out-of-domain generalist; then list the checks done (leakage, unseen-query split) and the caveats (shared labels and templates, no general knowledge). Expectation for C: CLIP's general knowledge plus this domain knowledge.
+
 <!-- Template for new decisions:
 ### D-xx · Title — `Status`
 - **Context:**
@@ -452,6 +460,14 @@ python src/make_catalogue.py --config configs/embed.yaml   # only if the index o
 streamlit run apps/ui1_raw_clip.py                         # opens http://localhost:8501
 ```
 Check: click "lehenga" → ✅ PASS, 5 of 5 right; click "salwar" → ❌ FAIL.
+
+### Build model B's index locally (after training on Kaggle)
+```bash
+kaggle kernels output jalajkumar007/outfit-finder-train-minclip -p <dir>   # minclip_best.pt -> checkpoints/
+python src/resize_images.py --split test         # 7,500 test images at 224 px (local, git-ignored)
+python src/embed.py --config configs/embed.yaml --model b
+python src/evaluate.py                           # models listed in configs/evaluate.yaml
+```
 
 ### Train Mini-CLIP
 ```bash

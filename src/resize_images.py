@@ -28,6 +28,7 @@ def main() -> None:
     parser.add_argument("--config", default="configs/data.yaml")
     parser.add_argument("--dataset-root", help="overrides dataset_root in the config (e.g. on Kaggle)")
     parser.add_argument("--limit", type=int, help="only the first N products per split (quick test)")
+    parser.add_argument("--split", help="only this split, e.g. test (to embed the catalogue locally)")
     args = parser.parse_args()
     cfg = yaml.safe_load(open(args.config))
 
@@ -37,6 +38,8 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     products = pd.read_csv(cfg["products"]["out_csv"])
+    if args.split:
+        products = products[products["split"] == args.split]
     if args.limit:
         products = products.groupby("split").head(args.limit)
 
