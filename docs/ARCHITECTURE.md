@@ -114,7 +114,8 @@ festive_outfit_finder/
 | 13 | `loss.py` | The training goal: each photo must pick its own caption out of the batch (and vice versa) |
 | 14 | `model.py` | Mini-CLIP: ResNet-50 (photos) + DistilBERT (captions), each mapped into one shared 256-d space |
 | 15 | `dataset.py` | Feeds training: each photo with one of its captions (a different one each time), leaks removed |
-| *next* | `train.py` | Training loop (Week 4) |
+| 16 | `train.py` | Training: photos + captions → loss → update, checks validation Recall@5 each epoch, keeps the best |
+| *next* | Kaggle run → model B scores | Week 4 |
 
 **`apps/`:** `ui1_raw_clip.py` (plain CLIP demo, Week 3) · `ui2_finetuned_clip.py` (Week 6). Both only call `search_service.py`. Pictures load from the shops' own links, so no images are stored by us.
 

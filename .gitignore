@@ -33,3 +33,6 @@ data/embeddings/
 # Outputs
 wandb/
 .DS_Store
+
+# Training outputs (weights + logs), kept on Kaggle / Hugging Face
+checkpoints/

@@ -13,3 +13,12 @@ data:
   image_dir: data/images_224           # {id}.jpg at 224 px; on Kaggle: the attached prepared dataset
   num_workers: 2                       # parallel image loading
   seed: 42
+
+train:
+  epochs: 5
+  batch_size: 128                      # 127 negatives per photo; batch-size experiment compares 32
+  lr_encoders: 1.0e-5                  # pretrained ResNet/DistilBERT: small steps, don't wreck what they know
+  lr_heads: 1.0e-3                     # brand-new projection heads + scale: learn fast
+  weight_decay: 0.1                    # AdamW, as in CLAUDE.md fine-tuning settings
+  warmup_frac: 0.1                     # first 10% of steps: lr ramps up from 0, then cosine decay
+  out_dir: checkpoints                 # minclip_best.pt + history.csv (weights git-ignored)

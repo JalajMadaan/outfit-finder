@@ -17,6 +17,7 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 
 | Date | Week | What we did | Why / notes |
 |------|------|-------------|-------------|
+| 2026-12-25 | 4 | `src/train.py` (Claude wrote it at the user's request, explained with interview Q&A): AdamW with two learning rates (encoders 1e-5, new heads + scale 1e-3), weight decay 0.1, warmup 10% + cosine, fp16 autocast + GradScaler on GPU, drop_last, val text→image Recall@5 each epoch, keep best checkpoint, `history.csv`. `--smoke` laptop test: runs end to end (96 photos, 6 steps, 25 s; val R@5 0.05 = random, as expected). **Overfit-one-batch check:** loss 3.03 → 1.40 in 25 steps; floor ≈ 1.35–1.40 because 7 of the 16 captions were the identical "a photo of a saree" (false negatives). `tests/test_train.py` (schedule); 44 tests pass | D-37. Next: Kaggle timing trial, then full run |
 | 2026-12-25 | 4 | `src/dataset.py`: `CaptionPairs` (train: random caption per load; val: one fixed caption per photo, seed 42), `TokenizeBatch` (pads to the longest caption in the batch), `load_captions` (drops leaks, refuses test ids, fails if images are missing unless smoke mode). `configs/minclip.yaml` data section. `tests/test_dataset.py` (5 tests; 43 total pass). Laptop smoke: 96 train photos / 480 captions; batch (16, 3, 224, 224) + tokens (16, 32); loss 2.90 vs log 16 = 2.77; forward + backward 2.1 s per 16 photos on CPU (→ GPU needed for 29k × epochs). Checked random caption choice: 5 captions ≈ 20% each over 1,000 loads | D-36. Next: train.py (user writes the loop) |
 | 2026-12-25 | 4 | `src/model.py` (Mini-CLIP) + `configs/minclip.yaml` + `tests/test_model.py` (3 tests; 38 total pass). timm + transformers pinned. Params: ResNet-50 23.5 M, DistilBERT 66.4 M, projection heads 0.72 M, total 90.6 M. Real smoke test on 4 sample photos: vectors (4, 256), scale 14.29, untrained similarities ≈ 0, loss 1.359 ≈ log 4. DistilBERT splits "dhoti" into dh + ##ot + ##i. Load report lists unused masked-LM head weights (expected) | D-35. Next: data loading |
 | 2026-12-25 | 4 | `src/loss.py`: symmetric contrastive (InfoNCE) loss (Claude wrote it at the user's request, explained line by line). `tests/test_loss.py` (5 tests: untrained → log B, perfect → ~0, wrong pairs > log B, symmetric, gradients reach the temperature too); 35 tests pass. Random 128-batch gives 5.16 vs log 128 = 4.85 (random vectors add a little noise) | Next: model.py |
@@ -336,6 +337,13 @@ Status values: `Accepted` (in use) · `Proposed` (agreed, not done yet) · `Supe
 - **Why:** every photo once per epoch, no duplicate photos in a batch, and the model sees all phrasings (English template, title, Qwen attributes, Hinglish) over the epochs: free augmentation.
 - **Interview angle:** *"What's a false negative in contrastive learning?"* → two items in the batch that actually match but are treated as wrong; one item per photo avoids the obvious case (same photo twice). Near-identical products in one batch can still cause it; with 15 classes this is real and is one reason fine-grained retrieval is hard.
 
+### D-37 · Mini-CLIP training setup — `Accepted`
+- **Decision:** AdamW, two parameter groups: pretrained encoders lr 1e-5, new projection heads + scale lr 1e-3; weight decay 0.1; linear warmup for 10% of steps, then cosine decay to 0; batch 128, 5 epochs; fp16 mixed precision (`torch.autocast` + `GradScaler`) on GPU; `drop_last=True`; validation = text→image Recall@5 on the 7,500 val photos with one fixed caption each; keep the best epoch's weights.
+- **Why two learning rates:** the encoders already know images/English, so big steps would wreck that knowledge; the heads start random and must learn fast. **Warmup:** the random heads produce large, noisy gradients at the start; ramping the lr up avoids damaging the pretrained encoders in the first steps. **Cosine:** big steps early, fine adjustments at the end. **GradScaler:** in 16-bit, tiny gradients can round to 0; it multiplies the loss before backward and divides it back before the update.
+- **Checks:** smoke run end to end; overfit one batch (loss must fall); the floor seen there is explained by identical captions (false negatives).
+- **Alternatives:** freeze the encoders (train only heads; faster, weaker); one learning rate for everything (simpler, but either too slow for the heads or too harsh on the encoders).
+- **Interview angle:** see the Q&A given in chat (two lrs, warmup, cosine, mixed precision, why validate with Recall@5, overfit-one-batch, false negatives).
+
 <!-- Template for new decisions:
 ### D-xx · Title — `Status`
 - **Context:**
@@ -437,6 +445,13 @@ python src/make_catalogue.py --config configs/embed.yaml   # only if the index o
 streamlit run apps/ui1_raw_clip.py                         # opens http://localhost:8501
 ```
 Check: click "lehenga" → ✅ PASS, 5 of 5 right; click "salwar" → ❌ FAIL.
+
+### Train Mini-CLIP
+```bash
+python src/train.py --config configs/minclip.yaml --smoke          # laptop: 1 epoch on local images
+python src/train.py --config configs/minclip.yaml --image-dir <dir> --captions-csv <csv> --leaks-csv <csv>   # Kaggle GPU
+```
+Check: first loss ≈ log(batch size) (4.85 for 128) and falling; `history.csv` gets one row per epoch.
 
 ### Use the Kaggle CLI (laptop)
 ```bash
